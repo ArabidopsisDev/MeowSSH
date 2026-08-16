@@ -1,2 +1,14 @@
 <Solution>
+  <Folder Name="/Adapters/">
+    <Project Path="src/MeowSSH.Infrastructure/MeowSSH.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Apps/">
+    <Project Path="src/MeowSSH.App/MeowSSH.App.csproj" />
+  </Folder>
+  <Folder Name="/Core/">
+    <Project Path="src/MeowSSH.Core/MeowSSH.Core.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/MeowSSH.Core.Tests/MeowSSH.Core.Tests.csproj" />
+  </Folder>
 </Solution>
