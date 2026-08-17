@@ -1,0 +1,72 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MeowSSH.App.Views.ProfileEditorWindow"
+        Width="720"
+        Height="670"
+        MinWidth="620"
+        MinHeight="580"
+        WindowStartupLocation="CenterOwner"
+        Title="会话属性">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="24">
+    <StackPanel Grid.Row="0" Margin="0,0,0,18" Spacing="5">
+      <TextBlock x:Name="HeadingText" Text="SSH 会话" FontSize="18" FontWeight="SemiBold" />
+      <TextBlock Text="配置主机、认证方式和终端行为。"
+                 Classes="secondary" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="12">
+        <TextBlock Grid.Row="0" Text="会话名称" VerticalAlignment="Center" />
+        <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="1" PlaceholderText="例如：生产服务器" />
+
+        <TextBlock Grid.Row="1" Text="主机" VerticalAlignment="Center" />
+        <TextBox x:Name="HostBox" Grid.Row="1" Grid.Column="1" PlaceholderText="hostname 或 IP 地址" />
+
+        <TextBlock Grid.Row="2" Text="端口" VerticalAlignment="Center" />
+        <TextBox x:Name="PortBox" Grid.Row="2" Grid.Column="1" Text="22" />
+
+        <TextBlock Grid.Row="3" Text="用户名" VerticalAlignment="Center" />
+        <TextBox x:Name="UsernameBox" Grid.Row="3" Grid.Column="1" />
+
+        <TextBlock Grid.Row="4" Text="认证方式" VerticalAlignment="Center" />
+        <ComboBox x:Name="AuthenticationBox" Grid.Row="4" Grid.Column="1" SelectionChanged="AuthenticationBox_SelectionChanged">
+          <ComboBoxItem Content="密码" />
+          <ComboBoxItem Content="私钥" />
+          <ComboBoxItem Content="键盘交互" />
+        </ComboBox>
+
+        <TextBlock x:Name="PrivateKeyLabel" Grid.Row="5" Text="私钥文件" VerticalAlignment="Center" />
+        <Grid x:Name="PrivateKeyPanel" Grid.Row="5" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox x:Name="PrivateKeyBox" Grid.Column="0" PlaceholderText="~/.ssh/id_ed25519" />
+          <Button x:Name="ChoosePrivateKeyButton" Grid.Column="1" Content="选择…" Click="ChoosePrivateKey_Click" />
+        </Grid>
+
+        <TextBlock x:Name="SecretLabel" Grid.Row="6" Text="密码" VerticalAlignment="Center" />
+        <TextBox x:Name="SecretBox" Grid.Row="6" Grid.Column="1" PasswordChar="●" />
+
+        <TextBlock Grid.Row="7" Text="标签" VerticalAlignment="Center" />
+        <TextBox x:Name="TagsBox" Grid.Row="7" Grid.Column="1" PlaceholderText="生产, 数据库, 收藏" />
+
+        <TextBlock Grid.Row="8" Text="启动命令" VerticalAlignment="Center" />
+        <TextBox x:Name="StartupCommandBox" Grid.Row="8" Grid.Column="1" PlaceholderText="连接后自动执行（可选）" />
+
+        <TextBlock Grid.Row="9" Text="保活间隔（秒）" VerticalAlignment="Center" />
+        <TextBox x:Name="KeepAliveBox" Grid.Row="9" Grid.Column="1" Text="30" />
+
+        <StackPanel Grid.Row="10" Grid.Column="1" Margin="0,4,0,0" Spacing="8">
+          <CheckBox x:Name="SaveProfileCheckBox" Content="保存为可复用会话" IsChecked="True" />
+          <CheckBox x:Name="RememberSessionCheckBox" Content="仅在本次应用运行期间记住凭据" />
+          <TextBlock Text="跨平台安全凭据库未配置时，MeowSSH 只保存在内存中，退出即清除。"
+                     Classes="muted" FontSize="11" TextWrapping="Wrap" />
+          <TextBlock x:Name="ValidationText" Foreground="{DynamicResource MeowSSH.Brush.Error}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+
+    <Grid Grid.Row="2" Margin="0,18,0,0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+      <Button Grid.Column="1" Content="取消" Click="Cancel_Click" />
+      <Button x:Name="SaveButton" Grid.Column="2" Content="保存" Click="Save_Click" />
+      <Button x:Name="SaveAndConnectButton" Grid.Column="3" Classes="primary" Content="保存并连接" Click="SaveAndConnect_Click" />
+    </Grid>
+  </Grid>
+</Window>

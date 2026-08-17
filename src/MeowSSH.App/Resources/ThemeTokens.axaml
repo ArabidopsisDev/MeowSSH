@@ -1,0 +1,70 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Quiet Kawaii Ops: flat work surfaces first, MeowSSH accent second. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="MeowSSH.Brush.Window" Color="#F5F6F8" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Sidebar" Color="#EEF0F3" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Surface" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.SurfaceRaised" Color="#F8F9FA" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Hover" Color="#E6E9ED" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Pressed" Color="#DDE1E6" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Selected" Color="#F4E7EE" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Border" Color="#D5D8DE" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.BorderStrong" Color="#AEB4BD" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TextPrimary" Color="#1F2328" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TextSecondary" Color="#59636E" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TextMuted" Color="#66717D" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Accent" Color="#B83270" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.AccentHover" Color="#9F285F" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.AccentSoft" Color="#F4E7EE" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.OnAccent" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Focus" Color="#3478B8" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Success" Color="#2D7D58" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Warning" Color="#9A6500" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Error" Color="#B4233D" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.ErrorSurface" Color="#FBEAEC" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Terminal" Color="#111318" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TerminalOverlay" Color="#E8111318" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TerminalText" Color="#E6EAF0" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TerminalMuted" Color="#9FA8B5" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TerminalSelection" Color="#86536C8D" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TerminalCursor" Color="#E56FA7" />
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="MeowSSH.Brush.Window" Color="#17191D" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Sidebar" Color="#1C1F24" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Surface" Color="#202329" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.SurfaceRaised" Color="#24282E" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Hover" Color="#2A2E35" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Pressed" Color="#323740" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Selected" Color="#34242D" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Border" Color="#343941" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.BorderStrong" Color="#59616D" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TextPrimary" Color="#ECEFF4" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TextSecondary" Color="#B6BDC8" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TextMuted" Color="#858E9B" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Accent" Color="#E56FA7" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.AccentHover" Color="#F08ABC" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.AccentSoft" Color="#34242D" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.OnAccent" Color="#25131C" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Focus" Color="#69B7E6" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Success" Color="#62BE91" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Warning" Color="#E5B75B" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Error" Color="#F07183" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.ErrorSurface" Color="#3B242A" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.Terminal" Color="#0B0D11" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TerminalOverlay" Color="#E60B0D11" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TerminalText" Color="#DDE2EA" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TerminalMuted" Color="#929BA8" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TerminalSelection" Color="#865D3B4C" />
+      <SolidColorBrush x:Key="MeowSSH.Brush.TerminalCursor" Color="#E56FA7" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <FontFamily x:Key="MeowSSH.Font.Ui">Segoe UI Variable Text, Inter, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC</FontFamily>
+  <FontFamily x:Key="MeowSSH.Font.Terminal">Cascadia Mono, JetBrains Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei UI</FontFamily>
+  <CornerRadius x:Key="MeowSSH.Radius.Small">4</CornerRadius>
+  <CornerRadius x:Key="MeowSSH.Radius.Medium">6</CornerRadius>
+</ResourceDictionary>

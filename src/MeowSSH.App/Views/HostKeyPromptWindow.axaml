@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MeowSSH.App.Views.HostKeyPromptWindow"
+        Width="600" Height="430" CanResize="False"
+        WindowStartupLocation="CenterOwner" Title="确认 SSH 主机密钥">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="26" RowSpacing="13">
+    <TextBlock x:Name="HeadingText" Grid.Row="0" Text="首次连接到此服务器" FontSize="21" FontWeight="SemiBold" />
+    <TextBlock x:Name="DescriptionText" Grid.Row="1" Classes="secondary" TextWrapping="Wrap" />
+    <Border Grid.Row="2" Classes="card" Padding="14">
+      <StackPanel Spacing="7">
+        <TextBlock Text="SHA-256 指纹" Classes="muted" FontSize="11" />
+        <TextBlock x:Name="FingerprintText" FontFamily="{StaticResource MeowSSH.Font.Terminal}" TextWrapping="Wrap" />
+        <TextBlock x:Name="AlgorithmText" Classes="secondary" />
+      </StackPanel>
+    </Border>
+    <Border x:Name="ChangedKeyWarning" Grid.Row="3" IsVisible="False"
+            Padding="13" CornerRadius="8"
+            Background="{DynamicResource MeowSSH.Brush.ErrorSurface}"
+            BorderBrush="{DynamicResource MeowSSH.Brush.Error}" BorderThickness="1">
+      <StackPanel Spacing="5">
+        <TextBlock Text="主机密钥已变化，可能存在中间人攻击。" FontWeight="Bold" Foreground="{DynamicResource MeowSSH.Brush.Error}" />
+        <TextBlock x:Name="OldFingerprintText" Classes="secondary" FontFamily="{StaticResource MeowSSH.Font.Terminal}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+    <TextBlock Grid.Row="4" Text="只有在你能通过可信渠道核对指纹时才应继续。永久信任后，后续连接会自动验证完整公钥。"
+               Classes="secondary" TextWrapping="Wrap" />
+    <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="RejectButton" Content="取消连接" Click="Reject_Click" />
+      <Button x:Name="TrustOnceButton" Content="仅本次信任" Click="TrustOnce_Click" />
+      <Button x:Name="TrustAndStoreButton" Classes="primary" Content="永久信任" Click="TrustAndStore_Click" />
+    </StackPanel>
+  </Grid>
+</Window>
