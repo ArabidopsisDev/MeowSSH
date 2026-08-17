@@ -1,6 +1,7 @@
 using System.Text;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using MeowSSH.Core.Abstractions;
 using MeowSSH.Core.Models;
 using MeowSSH.Core.Terminal;
@@ -13,6 +14,8 @@ public partial class TerminalTabViewModel : ViewModelBase, IAsyncDisposable
     private readonly TerminalByteDecoder _decoder;
     private Task? _readerTask;
     private int _disposeStarted;
+    private long _searchRevision = -1;
+    private bool _searchResultIsTruncated;
 
     [ObservableProperty]
     private ISshSession? _session;
@@ -25,6 +28,24 @@ public partial class TerminalTabViewModel : ViewModelBase, IAsyncDisposable
 
     [ObservableProperty]
     private string? _errorMessage;
+
+    [ObservableProperty]
+    private bool _isSearchOpen;
+
+    [ObservableProperty]
+    private string _searchQuery = string.Empty;
+
+    [ObservableProperty]
+    private bool _searchCaseSensitive;
+
+    [ObservableProperty]
+    private IReadOnlyList<TerminalSearchMatch> _searchMatches = Array.Empty<TerminalSearchMatch>();
+
+    [ObservableProperty]
+    private TerminalSearchMatch? _activeSearchMatch;
+
+    [ObservableProperty]
+    private int _activeSearchIndex = -1;
 
     public TerminalTabViewModel(ConnectionProfile profile, int scrollbackLines)
     {
@@ -45,6 +66,25 @@ public partial class TerminalTabViewModel : ViewModelBase, IAsyncDisposable
     public bool IsConnected => State == SessionConnectionState.Connected;
 
     public bool CanReconnect => State is SessionConnectionState.Disconnected or SessionConnectionState.Faulted;
+
+    public string SearchSummary
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(SearchQuery))
+            {
+                return "输入内容以搜索";
+            }
+
+            if (SearchMatches.Count == 0)
+            {
+                return "无匹配";
+            }
+
+            var suffix = _searchResultIsTruncated ? "+" : string.Empty;
+            return $"{ActiveSearchIndex + 1} / {SearchMatches.Count}{suffix}";
+        }
+    }
 
     public Task AttachAsync(ISshSession session, CancellationToken cancellationToken)
     {
@@ -77,6 +117,95 @@ public partial class TerminalTabViewModel : ViewModelBase, IAsyncDisposable
         {
             await Session.DisconnectAsync().ConfigureAwait(false);
         }
+    }
+
+    [RelayCommand]
+    private void OpenSearch()
+    {
+        IsSearchOpen = true;
+        RefreshSearch(preserveActiveMatch: true);
+    }
+
+    [RelayCommand]
+    private void CloseSearch()
+    {
+        IsSearchOpen = false;
+        SearchMatches = Array.Empty<TerminalSearchMatch>();
+        ActiveSearchMatch = null;
+        ActiveSearchIndex = -1;
+        _searchRevision = -1;
+        _searchResultIsTruncated = false;
+        OnPropertyChanged(nameof(SearchSummary));
+    }
+
+    [RelayCommand]
+    private void NextSearchMatch()
+    {
+        EnsureSearchIsCurrent();
+        if (SearchMatches.Count == 0)
+        {
+            return;
+        }
+
+        SetActiveSearchIndex((ActiveSearchIndex + 1) % SearchMatches.Count);
+    }
+
+    [RelayCommand]
+    private void PreviousSearchMatch()
+    {
+        EnsureSearchIsCurrent();
+        if (SearchMatches.Count == 0)
+        {
+            return;
+        }
+
+        SetActiveSearchIndex((ActiveSearchIndex - 1 + SearchMatches.Count) % SearchMatches.Count);
+    }
+
+    partial void OnSearchQueryChanged(string value) => RefreshSearch();
+
+    partial void OnSearchCaseSensitiveChanged(bool value) => RefreshSearch();
+
+    private void EnsureSearchIsCurrent()
+    {
+        if (_searchRevision != Buffer.Revision)
+        {
+            RefreshSearch(preserveActiveMatch: true);
+        }
+    }
+
+    private void RefreshSearch(bool preserveActiveMatch = false)
+    {
+        var previousMatch = preserveActiveMatch ? ActiveSearchMatch : null;
+        var result = Buffer.Search(SearchQuery, SearchCaseSensitive);
+        SearchMatches = result.Matches;
+        _searchRevision = result.Revision;
+        _searchResultIsTruncated = result.IsTruncated;
+
+        var index = previousMatch is { } match ? IndexOf(SearchMatches, match) : -1;
+        SetActiveSearchIndex(index >= 0 ? index : SearchMatches.Count > 0 ? 0 : -1);
+    }
+
+    private void SetActiveSearchIndex(int index)
+    {
+        ActiveSearchIndex = index;
+        ActiveSearchMatch = index >= 0 && index < SearchMatches.Count
+            ? SearchMatches[index]
+            : null;
+        OnPropertyChanged(nameof(SearchSummary));
+    }
+
+    private static int IndexOf(IReadOnlyList<TerminalSearchMatch> matches, TerminalSearchMatch match)
+    {
+        for (var index = 0; index < matches.Count; index++)
+        {
+            if (matches[index] == match)
+            {
+                return index;
+            }
+        }
+
+        return -1;
     }
 
     private async Task ReadLoopAsync()

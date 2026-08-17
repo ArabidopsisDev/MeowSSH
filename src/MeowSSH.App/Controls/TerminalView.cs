@@ -36,6 +36,18 @@ public sealed class TerminalView : Control
             control => control.Session,
             (control, value) => control.Session = value);
 
+    public static readonly DirectProperty<TerminalView, IReadOnlyList<TerminalSearchMatch>> SearchMatchesProperty =
+        AvaloniaProperty.RegisterDirect<TerminalView, IReadOnlyList<TerminalSearchMatch>>(
+            nameof(SearchMatches),
+            control => control.SearchMatches,
+            (control, value) => control.SearchMatches = value);
+
+    public static readonly DirectProperty<TerminalView, TerminalSearchMatch?> ActiveSearchMatchProperty =
+        AvaloniaProperty.RegisterDirect<TerminalView, TerminalSearchMatch?>(
+            nameof(ActiveSearchMatch),
+            control => control.ActiveSearchMatch,
+            (control, value) => control.ActiveSearchMatch = value);
+
     public static readonly StyledProperty<FontFamily> TerminalFontFamilyProperty =
         AvaloniaProperty.Register<TerminalView, FontFamily>(
             nameof(TerminalFontFamily),
@@ -71,6 +83,16 @@ public sealed class TerminalView : Control
             nameof(CursorBrush),
             new SolidColorBrush(Color.FromArgb(105, 244, 183, 219)));
 
+    public static readonly StyledProperty<IBrush> SearchMatchBrushProperty =
+        AvaloniaProperty.Register<TerminalView, IBrush>(
+            nameof(SearchMatchBrush),
+            new SolidColorBrush(Color.FromArgb(92, 213, 174, 57)));
+
+    public static readonly StyledProperty<IBrush> ActiveSearchMatchBrushProperty =
+        AvaloniaProperty.Register<TerminalView, IBrush>(
+            nameof(ActiveSearchMatchBrush),
+            new SolidColorBrush(Color.FromArgb(184, 236, 183, 67)));
+
     private static readonly Color[] XtermPalette = CreateXtermPalette();
     private static readonly IBrush[] XtermBrushes = XtermPalette
         .Select(color => (IBrush)new SolidColorBrush(color))
@@ -89,6 +111,10 @@ public sealed class TerminalView : Control
 
     private TerminalBuffer? _buffer;
     private ISshSession? _session;
+    private IReadOnlyList<TerminalSearchMatch> _searchMatches = Array.Empty<TerminalSearchMatch>();
+    private IReadOnlyDictionary<int, TerminalSearchMatch[]> _searchMatchesByLine =
+        new Dictionary<int, TerminalSearchMatch[]>();
+    private TerminalSearchMatch? _activeSearchMatch;
     private TerminalSnapshot? _snapshot;
     private ISshSession? _encodingSession;
     private Encoding? _inputEncoding;
@@ -122,7 +148,9 @@ public sealed class TerminalView : Control
             TerminalBackgroundProperty,
             TerminalForegroundProperty,
             SelectionBrushProperty,
-            CursorBrushProperty);
+            CursorBrushProperty,
+            SearchMatchBrushProperty,
+            ActiveSearchMatchBrushProperty);
     }
 
     public TerminalView()
@@ -176,6 +204,7 @@ public sealed class TerminalView : Control
                 _scrollOffsetLines = 0;
                 _observedScrollbackLineCount = 0;
                 PollBufferRevision();
+                LocateActiveSearchMatch();
                 ScheduleResize();
             }
         }
@@ -211,6 +240,41 @@ public sealed class TerminalView : Control
                 }
 
                 ScheduleResize();
+            }
+        }
+    }
+
+    public IReadOnlyList<TerminalSearchMatch> SearchMatches
+    {
+        get => _searchMatches;
+        set
+        {
+            var normalized = value ?? Array.Empty<TerminalSearchMatch>();
+            if (!SetAndRaise(SearchMatchesProperty, ref _searchMatches, normalized))
+            {
+                return;
+            }
+
+            _searchMatchesByLine = normalized
+                .Where(match => match.AbsoluteLine >= 0
+                    && match.StartColumn >= 0
+                    && match.EndColumn > match.StartColumn)
+                .GroupBy(match => match.AbsoluteLine)
+                .ToDictionary(group => group.Key, group => group.ToArray());
+            LocateActiveSearchMatch();
+            InvalidateVisual();
+        }
+    }
+
+    public TerminalSearchMatch? ActiveSearchMatch
+    {
+        get => _activeSearchMatch;
+        set
+        {
+            if (SetAndRaise(ActiveSearchMatchProperty, ref _activeSearchMatch, value))
+            {
+                LocateActiveSearchMatch();
+                InvalidateVisual();
             }
         }
     }
@@ -257,6 +321,18 @@ public sealed class TerminalView : Control
         set => SetValue(CursorBrushProperty, value);
     }
 
+    public IBrush SearchMatchBrush
+    {
+        get => GetValue(SearchMatchBrushProperty);
+        set => SetValue(SearchMatchBrushProperty, value);
+    }
+
+    public IBrush ActiveSearchMatchBrush
+    {
+        get => GetValue(ActiveSearchMatchBrushProperty);
+        set => SetValue(ActiveSearchMatchBrushProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         base.Render(context);
@@ -276,10 +352,12 @@ public sealed class TerminalView : Control
         var availableHeight = Math.Max(0, Bounds.Height - padding.Top - padding.Bottom);
         var visibleColumns = Math.Min(snapshot.Columns, Math.Max(0, (int)Math.Floor(availableWidth / _cellWidth)));
         var visibleRows = Math.Min(snapshot.Rows, Math.Max(0, (int)Math.Floor(availableHeight / _cellHeight)));
+        var viewportStartLine = snapshot.ScrollbackLineCount - _scrollOffsetLines;
 
         for (var row = 0; row < visibleRows && row < snapshot.Lines.Count; row++)
         {
             var line = snapshot.Lines[row];
+            var absoluteLine = viewportStartLine + row;
             for (var column = 0; column < visibleColumns && column < line.Cells.Count; column++)
             {
                 var cell = line.Cells[column];
@@ -290,7 +368,10 @@ public sealed class TerminalView : Control
                     Math.Min(cellColumns, visibleColumns - column) * _cellWidth,
                     _cellHeight);
                 var selected = IsCellSelected(row, column);
-                var background = selected ? SelectionBrush : ResolveBackground(cell.Style);
+                var searchBackground = ResolveSearchHighlight(absoluteLine, column);
+                var background = selected
+                    ? SelectionBrush
+                    : searchBackground ?? ResolveBackground(cell.Style);
 
                 if (background is not null)
                 {
@@ -641,6 +722,57 @@ public sealed class TerminalView : Control
         PollBufferRevision();
     }
 
+    private void LocateActiveSearchMatch()
+    {
+        if (ActiveSearchMatch is not { } match || Buffer is not { } buffer)
+        {
+            return;
+        }
+
+        var historyCount = buffer.ScrollbackLineCount;
+        var screenRows = Math.Max(1, buffer.Rows);
+        if (match.AbsoluteLine < 0 || match.AbsoluteLine >= historyCount + screenRows)
+        {
+            return;
+        }
+
+        if (_snapshot?.IsAlternateScreen == true)
+        {
+            if (_scrollOffsetLines != 0)
+            {
+                _scrollOffsetLines = 0;
+                _observedRevision = long.MinValue;
+                PollBufferRevision();
+            }
+
+            return;
+        }
+
+        var viewportStart = historyCount - _scrollOffsetLines;
+        if (match.AbsoluteLine >= viewportStart
+            && match.AbsoluteLine < viewportStart + screenRows)
+        {
+            return;
+        }
+
+        var desiredStart = Math.Clamp(
+            match.AbsoluteLine - (screenRows / 2),
+            0,
+            historyCount);
+        var desiredOffset = historyCount - desiredStart;
+        if (desiredOffset == _scrollOffsetLines)
+        {
+            return;
+        }
+
+        _scrollOffsetLines = desiredOffset;
+        _selectionAnchor = null;
+        _selectionActive = null;
+        _hasDraggedSelection = false;
+        _observedRevision = long.MinValue;
+        PollBufferRevision();
+    }
+
     private void DrawScrollbackIndicator(DrawingContext context, Rect bounds)
     {
         if (_scrollOffsetLines <= 0)
@@ -684,6 +816,14 @@ public sealed class TerminalView : Control
         var padding = TerminalPadding;
         var contentWidth = Math.Max(0, Bounds.Width - padding.Left - padding.Right);
         var contentHeight = Math.Max(0, Bounds.Height - padding.Top - padding.Bottom);
+        if (contentWidth < MinimumCellWidth || contentHeight < MinimumCellHeight)
+        {
+            // Avalonia can attach a control before its first layout pass. Treating
+            // that transient zero-sized surface as a real 1 x 1 terminal would
+            // push the current screen into scrollback and leave a blank viewport.
+            return;
+        }
+
         var columns = Math.Clamp((int)Math.Floor(contentWidth / _cellWidth), 1, MaximumTerminalDimension);
         var rows = Math.Clamp((int)Math.Floor(contentHeight / _cellHeight), 1, MaximumTerminalDimension);
         var buffer = Buffer;
@@ -954,6 +1094,32 @@ public sealed class TerminalView : Control
         }
 
         return ResolveBrush(color);
+    }
+
+    private IBrush? ResolveSearchHighlight(int absoluteLine, int column)
+    {
+        if (ActiveSearchMatch is { } active
+            && active.AbsoluteLine == absoluteLine
+            && column >= active.StartColumn
+            && column < active.EndColumn)
+        {
+            return ActiveSearchMatchBrush;
+        }
+
+        if (!_searchMatchesByLine.TryGetValue(absoluteLine, out var matches))
+        {
+            return null;
+        }
+
+        foreach (var match in matches)
+        {
+            if (column >= match.StartColumn && column < match.EndColumn)
+            {
+                return SearchMatchBrush;
+            }
+        }
+
+        return null;
     }
 
     private static IBrush ResolveBrush(TerminalColor color) => color.Kind switch

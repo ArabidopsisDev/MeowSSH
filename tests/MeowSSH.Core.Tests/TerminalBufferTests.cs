@@ -181,6 +181,21 @@ public sealed class TerminalBufferTests
     }
 
     [Fact]
+    public void Resize_TrimsBlankRowsBelowCursorBeforeCurrentOutput()
+    {
+        var terminal = new TerminalBuffer(columns: 12, rows: 8, maxScrollbackLines: 10);
+        terminal.Write("one\r\ntwo");
+
+        terminal.Resize(columns: 12, rows: 4);
+
+        var snapshot = terminal.Snapshot(includeScrollback: true);
+        Assert.Equal(0, snapshot.ScrollbackLineCount);
+        Assert.Equal("one", LineText(snapshot, 0));
+        Assert.Equal("two", LineText(snapshot, 1));
+        Assert.Equal(1, snapshot.CursorRow);
+    }
+
+    [Fact]
     public void Scrollback_IsBoundedAndKeepsNewestHistory()
     {
         var terminal = new TerminalBuffer(columns: 8, rows: 2, maxScrollbackLines: 2);
@@ -212,6 +227,99 @@ public sealed class TerminalBufferTests
         Assert.Equal("l2", LineText(history, 1));
         Assert.Equal(2, history.ScrollbackLineCount);
         Assert.True(history.CursorRow >= history.Rows);
+    }
+
+    [Fact]
+    public void Search_FindsScrollbackAndScreen_WithOrdinalCaseOptions()
+    {
+        var terminal = new TerminalBuffer(columns: 24, rows: 2, maxScrollbackLines: 10);
+        terminal.Write("History Needle\r\nmiddle\r\nscreen needle");
+
+        var insensitive = terminal.Search("needle");
+        var sensitive = terminal.Search("Needle", caseSensitive: true);
+
+        Assert.Equal(terminal.Revision, insensitive.Revision);
+        Assert.Equal(1, insensitive.ScrollbackLineCount);
+        Assert.Equal(2, insensitive.ScreenLineCount);
+        Assert.False(insensitive.IsTruncated);
+        Assert.Equal(
+            new[]
+            {
+                new TerminalSearchMatch(0, 8, 14),
+                new TerminalSearchMatch(2, 7, 13),
+            },
+            insensitive.Matches);
+        Assert.Equal(
+            new TerminalSearchMatch(0, 8, 14),
+            Assert.Single(sensitive.Matches));
+    }
+
+    [Fact]
+    public void Search_MapsWideAndCombiningGraphemesToCellColumns()
+    {
+        var terminal = new TerminalBuffer(columns: 12, rows: 2);
+        terminal.Write("A猫e\u0301猫");
+
+        var wideMatches = terminal.Search("猫");
+        var graphemeMatch = terminal.Search("e\u0301");
+        var combiningMarkMatch = terminal.Search("\u0301");
+
+        Assert.Equal(
+            new[]
+            {
+                new TerminalSearchMatch(0, 1, 3),
+                new TerminalSearchMatch(0, 4, 6),
+            },
+            wideMatches.Matches);
+        Assert.Equal(
+            new TerminalSearchMatch(0, 3, 4),
+            Assert.Single(graphemeMatch.Matches));
+        Assert.Equal(
+            new TerminalSearchMatch(0, 3, 4),
+            Assert.Single(combiningMarkMatch.Matches));
+    }
+
+    [Fact]
+    public void Search_StopsAtLimit_AndReportsTruncation()
+    {
+        var terminal = new TerminalBuffer(columns: 10, rows: 2);
+        terminal.Write("aaaa");
+
+        var result = terminal.Search("aa", maxResults: 2);
+
+        Assert.True(result.IsTruncated);
+        Assert.Equal(
+            new[]
+            {
+                new TerminalSearchMatch(0, 0, 2),
+                new TerminalSearchMatch(0, 1, 3),
+            },
+            result.Matches);
+    }
+
+    [Fact]
+    public void Search_DoesNotMatchAcrossTerminalRows()
+    {
+        var terminal = new TerminalBuffer(columns: 8, rows: 2);
+        terminal.Write("need\r\nle");
+
+        var result = terminal.Search("needle");
+
+        Assert.Empty(result.Matches);
+    }
+
+    [Fact]
+    public void Search_EmptyQuery_ReturnsRevisionedEmptyResult()
+    {
+        var terminal = new TerminalBuffer(columns: 8, rows: 2);
+        terminal.Write("content");
+
+        var result = terminal.Search(string.Empty);
+
+        Assert.Empty(result.Matches);
+        Assert.False(result.IsTruncated);
+        Assert.Equal(string.Empty, result.Query);
+        Assert.Equal(terminal.Revision, result.Revision);
     }
 
     [Fact]

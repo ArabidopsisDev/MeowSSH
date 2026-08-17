@@ -13,6 +13,8 @@ public sealed class TerminalBuffer
     private const int MaximumCsiLength = 256;
     private const int MaximumOscLength = 4096;
     private const int MaximumDimension = 4096;
+    private const int DefaultMaximumSearchResults = 1_000;
+    private const int MaximumSearchResults = 10_000;
 
     private readonly object _gate = new();
     private readonly Queue<TerminalLine> _scrollback = new();
@@ -311,6 +313,164 @@ public sealed class TerminalBuffer
 
             return builder.ToString();
         }
+    }
+
+    /// <summary>
+    /// Searches retained scrollback and the active screen without cloning terminal
+    /// history. Matches never cross a terminal row. Coordinates are cell-based,
+    /// not UTF-16 offsets, so wide and combining graphemes remain addressable.
+    /// </summary>
+    public TerminalSearchResult Search(
+        string? query,
+        bool caseSensitive = false,
+        int maxResults = DefaultMaximumSearchResults)
+    {
+        if (maxResults is < 1 or > MaximumSearchResults)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(maxResults),
+                $"Search results must be limited to 1-{MaximumSearchResults} matches.");
+        }
+
+        lock (_gate)
+        {
+            var normalizedQuery = query ?? string.Empty;
+            if (normalizedQuery.Length == 0)
+            {
+                return new TerminalSearchResult(
+                    normalizedQuery,
+                    caseSensitive,
+                    Array.Empty<TerminalSearchMatch>(),
+                    IsTruncated: false,
+                    _scrollback.Count,
+                    _screen.Count,
+                    _revision);
+            }
+
+            var matches = new List<TerminalSearchMatch>(Math.Min(maxResults, 64));
+            var comparison = caseSensitive
+                ? StringComparison.Ordinal
+                : StringComparison.OrdinalIgnoreCase;
+            var lineText = new StringBuilder(_columns);
+            var startColumns = new List<int>(_columns);
+            var endColumns = new List<int>(_columns);
+            var absoluteLine = 0;
+
+            foreach (var line in _scrollback)
+            {
+                if (SearchLine(
+                        line,
+                        absoluteLine++,
+                        normalizedQuery,
+                        comparison,
+                        maxResults,
+                        matches,
+                        lineText,
+                        startColumns,
+                        endColumns))
+                {
+                    return CreateSearchResult(normalizedQuery, caseSensitive, matches, isTruncated: true);
+                }
+            }
+
+            foreach (var line in _screen)
+            {
+                if (SearchLine(
+                        line,
+                        absoluteLine++,
+                        normalizedQuery,
+                        comparison,
+                        maxResults,
+                        matches,
+                        lineText,
+                        startColumns,
+                        endColumns))
+                {
+                    return CreateSearchResult(normalizedQuery, caseSensitive, matches, isTruncated: true);
+                }
+            }
+
+            return CreateSearchResult(normalizedQuery, caseSensitive, matches, isTruncated: false);
+        }
+    }
+
+    private TerminalSearchResult CreateSearchResult(
+        string query,
+        bool caseSensitive,
+        IReadOnlyList<TerminalSearchMatch> matches,
+        bool isTruncated) =>
+        new(
+            query,
+            caseSensitive,
+            matches.ToArray(),
+            isTruncated,
+            _scrollback.Count,
+            _screen.Count,
+            _revision);
+
+    private static bool SearchLine(
+        TerminalLine line,
+        int absoluteLine,
+        string query,
+        StringComparison comparison,
+        int maxResults,
+        ICollection<TerminalSearchMatch> matches,
+        StringBuilder text,
+        List<int> startColumns,
+        List<int> endColumns)
+    {
+        text.Clear();
+        startColumns.Clear();
+        endColumns.Clear();
+
+        for (var column = 0; column < line.Cells.Length; column++)
+        {
+            var cell = line.Cells[column];
+            if (cell.IsContinuation || string.IsNullOrEmpty(cell.Text))
+            {
+                continue;
+            }
+
+            var endColumn = Math.Min(
+                line.Cells.Length,
+                column + Math.Max(1, cell.Width));
+            text.Append(cell.Text);
+            for (var character = 0; character < cell.Text.Length; character++)
+            {
+                startColumns.Add(column);
+                endColumns.Add(endColumn);
+            }
+        }
+
+        if (query.Length > text.Length)
+        {
+            return false;
+        }
+
+        var lineText = text.ToString();
+        var searchStart = 0;
+        while (searchStart <= lineText.Length - query.Length)
+        {
+            var characterIndex = lineText.IndexOf(query, searchStart, comparison);
+            if (characterIndex < 0)
+            {
+                break;
+            }
+
+            if (matches.Count >= maxResults)
+            {
+                return true;
+            }
+
+            var lastCharacterIndex = characterIndex + query.Length - 1;
+            matches.Add(new TerminalSearchMatch(
+                absoluteLine,
+                startColumns[characterIndex],
+                endColumns[lastCharacterIndex]));
+            searchStart = characterIndex + 1;
+        }
+
+        return false;
     }
 
     private static void ValidateDimensions(int columns, int rows)
@@ -1315,7 +1475,10 @@ public sealed class TerminalBuffer
             NormalizeWideCells(line, columns);
         }
 
-        while (screen.Count > rows)
+        var rowsToRemove = Math.Max(0, screen.Count - rows);
+        var rowsToRemoveFromTop = Math.Clamp(cursorRow - rows + 1, 0, rowsToRemove);
+
+        for (var removedFromTop = 0; removedFromTop < rowsToRemoveFromTop; removedFromTop++)
         {
             var removed = screen[0];
             screen.RemoveAt(0);
@@ -1324,6 +1487,13 @@ public sealed class TerminalBuffer
             {
                 AddToScrollback(removed);
             }
+        }
+
+        while (screen.Count > rows)
+        {
+            // When the cursor already fits in the smaller viewport, discard the
+            // unused rows below it instead of scrolling current output away.
+            screen.RemoveAt(screen.Count - 1);
         }
 
         while (screen.Count < rows)

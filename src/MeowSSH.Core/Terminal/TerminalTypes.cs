@@ -74,6 +74,31 @@ public sealed record TerminalLineSnapshot(
     bool IsWrapped);
 
 /// <summary>
+/// A zero-based search range in the combined scrollback and active screen. Cell
+/// columns use an exclusive end, so wide graphemes naturally span two columns.
+/// </summary>
+public readonly record struct TerminalSearchMatch(
+    int AbsoluteLine,
+    int StartColumn,
+    int EndColumn)
+{
+    public int CellLength => Math.Max(0, EndColumn - StartColumn);
+}
+
+/// <summary>
+/// Search results tied to a terminal revision. Absolute line zero is the oldest
+/// retained scrollback row; screen rows follow the retained history.
+/// </summary>
+public sealed record TerminalSearchResult(
+    string Query,
+    bool CaseSensitive,
+    IReadOnlyList<TerminalSearchMatch> Matches,
+    bool IsTruncated,
+    int ScrollbackLineCount,
+    int ScreenLineCount,
+    long Revision);
+
+/// <summary>
 /// Immutable copy of terminal state. CursorRow is relative to the visible screen,
 /// while Lines optionally starts with ScrollbackLineCount history rows.
 /// </summary>
