@@ -7,7 +7,6 @@ Add-Type -AssemblyName System.Drawing
 $bitmap = [System.Drawing.Bitmap]::new(256, 256, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
 $path = [System.Drawing.Drawing2D.GraphicsPath]::new()
-$background = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(255, 9, 20, 47))
 $catBrush = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(255, 229, 111, 167))
 $glyphPen = [System.Drawing.Pen]::new([System.Drawing.Color]::FromArgb(255, 67, 199, 222), 16)
 
@@ -45,7 +44,6 @@ try {
 finally {
     $glyphPen.Dispose()
     $catBrush.Dispose()
-    $background.Dispose()
     $path.Dispose()
     $graphics.Dispose()
     $bitmap.Dispose()

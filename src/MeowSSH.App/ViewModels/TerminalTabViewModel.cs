@@ -12,6 +12,7 @@ public partial class TerminalTabViewModel : ViewModelBase, IAsyncDisposable
     private readonly CancellationTokenSource _lifetime = new();
     private readonly TerminalByteDecoder _decoder;
     private Task? _readerTask;
+    private int _disposeStarted;
 
     [ObservableProperty]
     private ISshSession? _session;
@@ -39,12 +40,15 @@ public partial class TerminalTabViewModel : ViewModelBase, IAsyncDisposable
 
     public TerminalBuffer Buffer { get; }
 
+    public CancellationToken LifetimeToken => _lifetime.Token;
+
     public bool IsConnected => State == SessionConnectionState.Connected;
 
     public bool CanReconnect => State is SessionConnectionState.Disconnected or SessionConnectionState.Faulted;
 
-    public async Task AttachAsync(ISshSession session, CancellationToken cancellationToken)
+    public Task AttachAsync(ISshSession session, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         Session = session;
         State = session.State;
         StatusText = GetStateText(State);
@@ -54,6 +58,7 @@ public partial class TerminalTabViewModel : ViewModelBase, IAsyncDisposable
         _readerTask = Task.Run(ReadLoopAsync);
         OnPropertyChanged(nameof(IsConnected));
         OnPropertyChanged(nameof(CanReconnect));
+        return Task.CompletedTask;
     }
 
     public void MarkFaulted(Exception exception)
@@ -151,6 +156,11 @@ public partial class TerminalTabViewModel : ViewModelBase, IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
+        {
+            return;
+        }
+
         _lifetime.Cancel();
 
         if (Session is not null)

@@ -32,7 +32,7 @@
                   Data="M 2,6 L 6,2 L 9,5 L 15,5 L 18,2 L 18,17 L 2,17 Z M 6,10 L 8,10 M 12,10 L 14,10 M 6,14 L 14,14" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
               <TextBlock Text="MeowSSH" FontWeight="SemiBold" />
-              <TextBlock Text="SSH workspace" Classes="muted" FontSize="10" />
+              <TextBlock Text="会话与终端" Classes="muted" FontSize="10" />
             </StackPanel>
             <Button Grid.Column="2"
                     Classes="flat icon"
@@ -131,7 +131,8 @@
 
           <Grid Grid.Row="4" Margin="8,4" ColumnDefinitions="Auto,*" ColumnSpacing="7">
             <TextBlock Grid.Column="0" Text="主题" Classes="muted" FontSize="11" VerticalAlignment="Center" />
-            <ComboBox x:Name="ThemeBox" Grid.Column="1" Height="30" SelectionChanged="ThemeBox_SelectionChanged">
+            <ComboBox x:Name="ThemeBox" Grid.Column="1" Height="30" HorizontalAlignment="Stretch" SelectedIndex="0"
+                      SelectionChanged="ThemeBox_SelectionChanged">
               <ComboBoxItem Content="跟随系统" />
               <ComboBoxItem Content="白天" />
               <ComboBoxItem Content="夜晚" />
@@ -184,7 +185,7 @@
           <Button Grid.Column="1" Classes="flat icon"
                   Command="{Binding DisconnectTabCommand}"
                   CommandParameter="{Binding SelectedTab}"
-                  IsVisible="{Binding SelectedTab.IsConnected}"
+                  IsVisible="{Binding IsSelectedTabConnected}"
                   ToolTip.Tip="断开当前会话">
             <Path Width="14" Height="14" Stretch="Uniform"
                   Stroke="{DynamicResource MeowSSH.Brush.TextSecondary}"
@@ -193,7 +194,7 @@
           <Button Grid.Column="1" Classes="flat icon"
                   Command="{Binding ReconnectTabCommand}"
                   CommandParameter="{Binding SelectedTab}"
-                  IsVisible="{Binding SelectedTab.CanReconnect}"
+                  IsVisible="{Binding CanReconnectSelectedTab}"
                   ToolTip.Tip="重新连接">
             <Path Width="14" Height="14" Stretch="Uniform"
                   Stroke="{DynamicResource MeowSSH.Brush.TextSecondary}"
@@ -212,15 +213,16 @@
           <ContentControl.ContentTemplate>
             <DataTemplate x:DataType="vm:TerminalTabViewModel" x:CompileBindings="False">
               <Grid Background="{DynamicResource MeowSSH.Brush.Terminal}" ClipToBounds="True">
-                <Image Width="520" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                       Stretch="Uniform" Opacity="0.045" IsHitTestVisible="False"
-                       Source="/Assets/Artwork/watermark-day.png"
-                       IsVisible="{Binding $parent[Window].DataContext.IsLightTheme}" />
-                <Image Width="400" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                       Stretch="Uniform" Opacity="0.055" IsHitTestVisible="False"
-                       Source="/Assets/Artwork/watermark-night.png"
-                       IsVisible="{Binding $parent[Window].DataContext.IsDarkTheme}" />
-                <Border Background="{DynamicResource MeowSSH.Brush.TerminalOverlay}" IsHitTestVisible="False" />
+                <Grid IsVisible="{Binding $parent[Window].DataContext.ShowTerminalArtwork}">
+                  <Image HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                         Stretch="UniformToFill" Opacity="0.032" IsHitTestVisible="False"
+                         Source="/Assets/Artwork/watermark-day.png"
+                         IsVisible="{Binding $parent[Window].DataContext.IsLightTheme}" />
+                  <Image Width="400" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                         Stretch="Uniform" Opacity="0.065" IsHitTestVisible="False"
+                         Source="/Assets/Artwork/watermark-night.png"
+                         IsVisible="{Binding $parent[Window].DataContext.IsDarkTheme}" />
+                </Grid>
                 <controls:TerminalView Buffer="{Binding Buffer}"
                                        Session="{Binding Session}"
                                        TerminalFontFamily="{StaticResource MeowSSH.Font.Terminal}"
@@ -238,12 +240,14 @@
         <Grid Grid.Row="1" IsVisible="{Binding !HasTabs}"
               Background="{DynamicResource MeowSSH.Brush.Surface}" ClipToBounds="True">
           <!-- One illustration only in the empty workspace; the adult character has no eyewear. -->
-          <Image Width="520" Margin="0,18,10,0" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                 Stretch="Uniform" Opacity="0.22" IsHitTestVisible="False"
-                 Source="/Assets/Artwork/app-day.png" IsVisible="{Binding IsLightTheme}" />
-          <Image Width="520" Margin="0,18,10,0" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                 Stretch="Uniform" Opacity="0.22" IsHitTestVisible="False"
-                 Source="/Assets/Artwork/app-night.png" IsVisible="{Binding IsDarkTheme}" />
+          <Grid IsVisible="{Binding ShowAppArtwork}">
+            <Image HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                   Stretch="UniformToFill" Opacity="{Binding AppArtworkOpacity}" IsHitTestVisible="False"
+                   Source="/Assets/Artwork/app-day.png" IsVisible="{Binding IsLightTheme}" />
+            <Image HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                   Stretch="UniformToFill" Opacity="{Binding AppArtworkOpacity}" IsHitTestVisible="False"
+                   Source="/Assets/Artwork/app-night.png" IsVisible="{Binding IsDarkTheme}" />
+          </Grid>
 
           <StackPanel Width="390" Margin="70,0,0,10"
                       HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="12">
@@ -268,11 +272,9 @@
             BorderBrush="{DynamicResource MeowSSH.Brush.Border}" BorderThickness="0,1,0,0">
       <Grid Margin="8,0" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
         <TextBlock Grid.Column="0" Text="{Binding StatusText}" Classes="secondary" FontSize="10" />
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
-          <TextBlock Text="{Binding SelectedTab.Profile.EncodingName, FallbackValue=UTF-8}"
-                     Classes="muted" FontSize="10" />
-          <TextBlock Text="密码不落盘" Classes="muted" FontSize="10" />
-        </StackPanel>
+        <TextBlock Grid.Column="1"
+                   Text="{Binding SelectedTab.Profile.EncodingName, FallbackValue=UTF-8}"
+                   Classes="muted" FontSize="10" />
       </Grid>
     </Border>
   </Grid>

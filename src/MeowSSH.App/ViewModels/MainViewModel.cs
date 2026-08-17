@@ -66,6 +66,16 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     public bool IsDarkTheme => !IsLightTheme;
 
+    public bool ShowAppArtwork => _settings.ShowAppArtwork;
+
+    public double AppArtworkOpacity => Math.Clamp(_settings.AppArtworkOpacity, 0, 1);
+
+    public bool ShowTerminalArtwork => _settings.ShowTerminalArtwork;
+
+    public bool IsSelectedTabConnected => SelectedTab?.IsConnected == true;
+
+    public bool CanReconnectSelectedTab => SelectedTab?.CanReconnect == true;
+
     public bool ShouldConfirmApplicationClose =>
         _settings.ConfirmBeforeClosingConnectedSession && Tabs.Any(tab => tab.IsConnected);
 
@@ -95,6 +105,9 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         try
         {
             _settings = await _settingsStore.LoadAsync().ConfigureAwait(true);
+            OnPropertyChanged(nameof(ShowAppArtwork));
+            OnPropertyChanged(nameof(AppArtworkOpacity));
+            OnPropertyChanged(nameof(ShowTerminalArtwork));
             Profiles.Clear();
             foreach (var profile in await _profileStore.GetAllAsync().ConfigureAwait(true))
             {
@@ -303,6 +316,8 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     partial void OnSelectedTabChanged(TerminalTabViewModel? value)
     {
+        OnPropertyChanged(nameof(IsSelectedTabConnected));
+        OnPropertyChanged(nameof(CanReconnectSelectedTab));
         StatusText = value is null
             ? "没有打开的会话"
             : $"{value.StatusText} · {value.Profile.Username}@{value.Profile.Host}:{value.Profile.Port}";
@@ -359,6 +374,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         Tabs.Add(tab);
         SelectedTab = tab;
         StatusText = $"正在连接 {profile.Host}…";
+        var connectionToken = tab.LifetimeToken;
 
         try
         {
@@ -366,14 +382,34 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
                 profile,
                 secret,
                 ConfirmHostKeyAsync,
-                CancellationToken.None).ConfigureAwait(true);
-            await tab.AttachAsync(session, CancellationToken.None).ConfigureAwait(true);
+                connectionToken).ConfigureAwait(true);
+            try
+            {
+                await tab.AttachAsync(session, connectionToken).ConfigureAwait(true);
+            }
+            catch
+            {
+                await session.DisposeAsync().ConfigureAwait(true);
+                throw;
+            }
+
             StatusText = $"已连接 · {profile.Username}@{profile.Host}:{profile.Port}";
+        }
+        catch (OperationCanceledException) when (connectionToken.IsCancellationRequested)
+        {
+            if (Tabs.Contains(tab))
+            {
+                tab.MarkFaulted(new OperationCanceledException("连接已取消。"));
+                StatusText = $"连接已取消 · {profile.Host}";
+            }
         }
         catch (Exception exception)
         {
-            tab.MarkFaulted(exception);
-            StatusText = $"连接失败 · {profile.Host}";
+            if (Tabs.Contains(tab))
+            {
+                tab.MarkFaulted(exception);
+                StatusText = $"连接失败 · {profile.Host}";
+            }
         }
     }
 
@@ -388,6 +424,8 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         }
 
         StatusText = $"{tab.StatusText} · {tab.Profile.Username}@{tab.Profile.Host}:{tab.Profile.Port}";
+        OnPropertyChanged(nameof(IsSelectedTabConnected));
+        OnPropertyChanged(nameof(CanReconnectSelectedTab));
     }
 
     private async ValueTask<HostKeyDecision> ConfirmHostKeyAsync(

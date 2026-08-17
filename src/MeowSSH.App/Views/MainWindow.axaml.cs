@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Opened += OnOpened;
+        DataContextChanged += (_, _) => UpdateActualTheme();
         ActualThemeVariantChanged += OnActualThemeVariantChanged;
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
     }

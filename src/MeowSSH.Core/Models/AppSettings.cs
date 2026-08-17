@@ -10,7 +10,7 @@ public sealed record AppSettings
 
     public string? AppBackgroundImagePath { get; init; }
 
-    public double AppArtworkOpacity { get; init; } = 0.28;
+    public double AppArtworkOpacity { get; init; } = 0.16;
 
     public bool ShowTerminalArtwork { get; init; } = true;
 

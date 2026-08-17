@@ -143,6 +143,14 @@
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.SurfaceRaised}" />
     <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Accent}" />
   </Style>
+  <Style Selector="ListBox.tab-strip > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Hover}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextPrimary}" />
+  </Style>
+  <Style Selector="ListBox.tab-strip > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.SurfaceRaised}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextPrimary}" />
+  </Style>
 
   <Style Selector="ListBox.session-list">
     <Setter Property="Background" Value="Transparent" />
@@ -161,5 +169,13 @@
   </Style>
   <Style Selector="ListBox.session-list > ListBoxItem:selected">
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Selected}" />
+  </Style>
+  <Style Selector="ListBox.session-list > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Hover}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextPrimary}" />
+  </Style>
+  <Style Selector="ListBox.session-list > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Selected}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextPrimary}" />
   </Style>
 </Styles>
