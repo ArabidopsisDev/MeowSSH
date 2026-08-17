@@ -10,13 +10,13 @@ public sealed record AppSettings
 
     public string? AppBackgroundImagePath { get; init; }
 
-    public double AppArtworkOpacity { get; init; } = 0.16;
+    public double AppArtworkOpacity { get; init; } = 0.62;
 
     public bool ShowTerminalArtwork { get; init; } = true;
 
     public string? TerminalBackgroundImagePath { get; init; }
 
-    public double TerminalArtworkOpacity { get; init; } = 0.08;
+    public double TerminalArtworkOpacity { get; init; } = 0.045;
 
     public string TerminalFontFamily { get; init; } = "Cascadia Mono";
 

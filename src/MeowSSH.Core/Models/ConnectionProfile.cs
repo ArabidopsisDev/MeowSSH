@@ -43,6 +43,12 @@ public sealed record ConnectionProfile
 
     public bool AutoReconnect { get; init; }
 
+    public bool IsFavorite { get; init; }
+
+    public DateTimeOffset? LastConnectedAtUtc { get; init; }
+
+    public int ConnectionCount { get; init; }
+
     public DateTimeOffset CreatedAtUtc { get; init; } = DateTimeOffset.UtcNow;
 
     public DateTimeOffset UpdatedAtUtc { get; init; } = DateTimeOffset.UtcNow;

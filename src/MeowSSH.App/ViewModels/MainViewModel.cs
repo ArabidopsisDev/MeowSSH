@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using MeowSSH.Core.Abstractions;
 using MeowSSH.Core.Models;
 using MeowSSH.Infrastructure.Persistence;
+using MeowSSH.Infrastructure.Portability;
 
 namespace MeowSSH.App.ViewModels;
 
@@ -17,11 +18,15 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     private readonly ISecretStore _secretStore;
     private readonly ISshSessionFactory _sessionFactory;
     private readonly JsonSettingsStore _settingsStore;
+    private readonly ProfileBundleService _profileBundleService;
     private AppSettings _settings = new();
     private bool _initialized;
 
     [ObservableProperty]
     private string _searchText = string.Empty;
+
+    [ObservableProperty]
+    private ProfileFilterMode _currentProfileFilterMode = ProfileFilterMode.All;
 
     [ObservableProperty]
     private string _quickConnectText = string.Empty;
@@ -53,6 +58,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         _secretStore = secretStore;
         _sessionFactory = sessionFactory;
         _settingsStore = settingsStore;
+        _profileBundleService = new ProfileBundleService(profileStore);
         Tabs.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasTabs));
     }
 
@@ -60,7 +66,15 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     public ObservableCollection<ConnectionProfile> VisibleProfiles { get; } = new();
 
+    public ObservableCollection<ConnectionProfile> RecentProfiles { get; } = new();
+
     public ObservableCollection<TerminalTabViewModel> Tabs { get; } = new();
+
+    public int TotalProfileCount => Profiles.Count;
+
+    public int FavoriteProfileCount => Profiles.Count(profile => profile.IsFavorite);
+
+    public int RecentProfileCount => Profiles.Count(profile => profile.LastConnectedAtUtc is not null);
 
     public bool HasTabs => Tabs.Count > 0;
 
@@ -71,6 +85,18 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     public double AppArtworkOpacity => Math.Clamp(_settings.AppArtworkOpacity, 0, 1);
 
     public bool ShowTerminalArtwork => _settings.ShowTerminalArtwork;
+
+    public double TerminalArtworkOpacity => Math.Clamp(_settings.TerminalArtworkOpacity, 0.015, 0.08);
+
+    public string TerminalFontFamily => string.IsNullOrWhiteSpace(_settings.TerminalFontFamily)
+        ? "Cascadia Mono"
+        : _settings.TerminalFontFamily;
+
+    public double TerminalFontSize => Math.Clamp(_settings.TerminalFontSize, 10, 24);
+
+    public AppSettings CurrentSettings => _settings;
+
+    public IKnownHostStore KnownHostStore => _knownHostStore;
 
     public bool IsSelectedTabConnected => SelectedTab?.IsConnected == true;
 
@@ -114,7 +140,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
                 Profiles.Add(profile);
             }
 
-            RefreshVisibleProfiles();
+            RefreshProfileDerivedState();
             if (ThemeChangedAsync is not null)
             {
                 await ThemeChangedAsync(_settings.Theme).ConfigureAwait(true);
@@ -134,12 +160,63 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     public async Task SetThemeAsync(ThemePreference preference)
     {
-        _settings = _settings with { Theme = preference };
+        await ApplySettingsAsync(_settings with { Theme = preference }).ConfigureAwait(true);
+    }
+
+    public async Task ApplySettingsAsync(AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        _settings = settings;
         await _settingsStore.SaveAsync(_settings).ConfigureAwait(true);
+        OnPropertyChanged(nameof(CurrentSettings));
+        OnPropertyChanged(nameof(ShowAppArtwork));
+        OnPropertyChanged(nameof(AppArtworkOpacity));
+        OnPropertyChanged(nameof(ShowTerminalArtwork));
+        OnPropertyChanged(nameof(TerminalArtworkOpacity));
+        OnPropertyChanged(nameof(TerminalFontFamily));
+        OnPropertyChanged(nameof(TerminalFontSize));
         if (ThemeChangedAsync is not null)
         {
-            await ThemeChangedAsync(preference).ConfigureAwait(true);
+            await ThemeChangedAsync(_settings.Theme).ConfigureAwait(true);
         }
+    }
+
+    public Task ExportProfilesAsync(
+        Stream destination,
+        IReadOnlyCollection<Guid>? profileIds = null,
+        CancellationToken cancellationToken = default) =>
+        _profileBundleService.ExportAsync(destination, profileIds, cancellationToken);
+
+    public async Task<ProfileBundleImportResult> ImportProfilesAsync(
+        Stream source,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _profileBundleService.ImportAsync(source, cancellationToken).ConfigureAwait(true);
+        await ReloadProfilesAsync(cancellationToken).ConfigureAwait(true);
+        if (result.ImportedProfileIds.Count > 0)
+        {
+            SelectedProfile = Profiles.FirstOrDefault(profile => result.ImportedProfileIds.Contains(profile.Id));
+        }
+
+        StatusText = result.SkippedCount == 0
+            ? $"已导入 {result.ImportedCount} 个会话"
+            : $"已导入 {result.ImportedCount} 个会话，跳过 {result.SkippedCount} 个重复项";
+        return result;
+    }
+
+    public async Task ReloadProfilesAsync(CancellationToken cancellationToken = default)
+    {
+        var selectedId = SelectedProfile?.Id;
+        Profiles.Clear();
+        foreach (var profile in await _profileStore.GetAllAsync(cancellationToken).ConfigureAwait(true))
+        {
+            Profiles.Add(profile);
+        }
+
+        RefreshProfileDerivedState();
+        SelectedProfile = selectedId is null
+            ? SelectedProfile
+            : VisibleProfiles.FirstOrDefault(profile => profile.Id == selectedId);
     }
 
     [RelayCommand]
@@ -175,6 +252,68 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     }
 
     [RelayCommand]
+    private void SetProfileFilter(ProfileFilterMode mode) => CurrentProfileFilterMode = mode;
+
+    [RelayCommand]
+    private async Task ToggleFavoriteProfileAsync(ConnectionProfile? profile)
+    {
+        if (profile is null)
+        {
+            return;
+        }
+
+        var index = FindProfileIndex(profile.Id);
+        if (index < 0)
+        {
+            return;
+        }
+
+        var updated = Profiles[index] with
+        {
+            IsFavorite = !Profiles[index].IsFavorite,
+            UpdatedAtUtc = DateTimeOffset.UtcNow,
+        };
+        await _profileStore.SaveAsync(updated).ConfigureAwait(true);
+        Profiles[index] = updated;
+        RefreshProfileDerivedState();
+        SelectedProfile = VisibleProfiles.FirstOrDefault(item => item.Id == updated.Id);
+        StatusText = updated.IsFavorite
+            ? $"已收藏会话 {updated.Name}"
+            : $"已取消收藏 {updated.Name}";
+    }
+
+    [RelayCommand]
+    private async Task DuplicateProfileAsync(ConnectionProfile? profile)
+    {
+        if (profile is null || FindProfileIndex(profile.Id) < 0)
+        {
+            return;
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        var id = Guid.NewGuid();
+        var duplicate = profile with
+        {
+            Id = id,
+            Name = CreateDuplicateName(profile),
+            CredentialKey = $"meowssh/profile/{id:N}",
+            IsFavorite = false,
+            LastConnectedAtUtc = null,
+            ConnectionCount = 0,
+            Tags = new List<string>(profile.Tags),
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now,
+        };
+
+        await _profileStore.SaveAsync(duplicate).ConfigureAwait(true);
+        Profiles.Add(duplicate);
+        CurrentProfileFilterMode = ProfileFilterMode.All;
+        RefreshProfileDerivedState();
+        SelectedProfile = duplicate;
+        StatusText = $"已复制会话 {duplicate.Name}";
+    }
+
+    [RelayCommand]
     private async Task DeleteProfileAsync(ConnectionProfile? profile)
     {
         if (profile is null)
@@ -199,7 +338,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
             await _secretStore.DeleteAsync(profile.CredentialKey).ConfigureAwait(true);
         }
 
-        RefreshVisibleProfiles();
+        RefreshProfileDerivedState();
         StatusText = $"已删除会话 {profile.Name}";
     }
 
@@ -312,6 +451,8 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     partial void OnSearchTextChanged(string value) => RefreshVisibleProfiles();
 
+    partial void OnCurrentProfileFilterModeChanged(ProfileFilterMode value) => RefreshVisibleProfiles();
+
     partial void OnIsLightThemeChanged(bool value) => OnPropertyChanged(nameof(IsDarkTheme));
 
     partial void OnSelectedTabChanged(TerminalTabViewModel? value)
@@ -353,7 +494,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
                 Profiles.Insert(0, profile);
             }
 
-            RefreshVisibleProfiles();
+            RefreshProfileDerivedState();
         }
 
         if (result.RememberForSession && !string.IsNullOrWhiteSpace(profile.CredentialKey))
@@ -394,6 +535,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
             }
 
             StatusText = $"已连接 · {profile.Username}@{profile.Host}:{profile.Port}";
+            await RecordSuccessfulConnectionAsync(profile).ConfigureAwait(true);
         }
         catch (OperationCanceledException) when (connectionToken.IsCancellationRequested)
         {
@@ -411,6 +553,38 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
                 StatusText = $"连接失败 · {profile.Host}";
             }
         }
+    }
+
+    private async Task RecordSuccessfulConnectionAsync(ConnectionProfile connectedProfile)
+    {
+        var index = FindProfileIndex(connectedProfile.Id);
+        if (index < 0)
+        {
+            return;
+        }
+
+        var savedProfile = Profiles[index];
+        var updated = savedProfile with
+        {
+            LastConnectedAtUtc = DateTimeOffset.UtcNow,
+            ConnectionCount = savedProfile.ConnectionCount == int.MaxValue
+                ? int.MaxValue
+                : savedProfile.ConnectionCount + 1,
+        };
+
+        try
+        {
+            await _profileStore.SaveAsync(updated).ConfigureAwait(true);
+        }
+        catch
+        {
+            // A connected terminal must remain usable even if optional usage metadata
+            // cannot be persisted. The next successful connection will retry it.
+            return;
+        }
+
+        Profiles[index] = updated;
+        RefreshProfileDerivedState();
     }
 
     private void OnTerminalTabPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -482,20 +656,45 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         return decision;
     }
 
+    private void RefreshProfileDerivedState()
+    {
+        OnPropertyChanged(nameof(TotalProfileCount));
+        OnPropertyChanged(nameof(FavoriteProfileCount));
+        OnPropertyChanged(nameof(RecentProfileCount));
+
+        RecentProfiles.Clear();
+        foreach (var profile in SortProfiles(
+                     Profiles.Where(profile => profile.LastConnectedAtUtc is not null)))
+        {
+            RecentProfiles.Add(profile);
+        }
+
+        RefreshVisibleProfiles();
+    }
+
     private void RefreshVisibleProfiles()
     {
         var selectedId = SelectedProfile?.Id;
         var query = SearchText.Trim();
-        var filtered = string.IsNullOrEmpty(query)
-            ? Profiles
-            : Profiles.Where(profile =>
+        IEnumerable<ConnectionProfile> filtered = CurrentProfileFilterMode switch
+        {
+            ProfileFilterMode.Favorites => Profiles.Where(profile => profile.IsFavorite),
+            ProfileFilterMode.Recent => Profiles.Where(profile => profile.LastConnectedAtUtc is not null),
+            _ => Profiles,
+        };
+
+        if (!string.IsNullOrEmpty(query))
+        {
+            filtered = filtered.Where(profile =>
                 profile.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
                 || profile.Host.Contains(query, StringComparison.OrdinalIgnoreCase)
                 || profile.Username.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || (profile.Description?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false)
                 || profile.Tags.Any(tag => tag.Contains(query, StringComparison.CurrentCultureIgnoreCase)));
+        }
 
         VisibleProfiles.Clear();
-        foreach (var profile in filtered.OrderBy(profile => profile.Name, StringComparer.CurrentCultureIgnoreCase))
+        foreach (var profile in SortProfiles(filtered))
         {
             VisibleProfiles.Add(profile);
         }
@@ -503,6 +702,44 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         SelectedProfile = selectedId is null
             ? null
             : VisibleProfiles.FirstOrDefault(profile => profile.Id == selectedId);
+    }
+
+    private static IOrderedEnumerable<ConnectionProfile> SortProfiles(
+        IEnumerable<ConnectionProfile> profiles) =>
+        profiles
+            .OrderByDescending(profile => profile.IsFavorite)
+            .ThenByDescending(profile => profile.LastConnectedAtUtc)
+            .ThenBy(profile => profile.Name, StringComparer.CurrentCultureIgnoreCase);
+
+    private int FindProfileIndex(Guid id)
+    {
+        for (var index = 0; index < Profiles.Count; index++)
+        {
+            if (Profiles[index].Id == id)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    private string CreateDuplicateName(ConnectionProfile profile)
+    {
+        var sourceName = string.IsNullOrWhiteSpace(profile.Name) ? profile.Host : profile.Name;
+        var baseName = sourceName + " 副本";
+        var candidate = baseName;
+        for (var suffix = 2;
+             Profiles.Any(item => string.Equals(
+                 item.Name,
+                 candidate,
+                 StringComparison.CurrentCultureIgnoreCase));
+             suffix++)
+        {
+            candidate = $"{baseName} {suffix}";
+        }
+
+        return candidate;
     }
 
     private static ConnectionProfile? ParseQuickConnect(string input)

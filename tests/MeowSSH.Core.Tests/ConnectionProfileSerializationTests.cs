@@ -75,4 +75,25 @@ public sealed class ConnectionProfileSerializationTests
         Assert.Equal(profile.StartupCommand, restored.StartupCommand);
         Assert.Equal(profile.Tags, restored.Tags);
     }
+
+    [Fact]
+    public void Deserialize_OlderProfile_DefaultsLibraryMetadata()
+    {
+        const string json = """
+            {
+              "name": "Legacy host",
+              "host": "legacy.example.test",
+              "username": "meow"
+            }
+            """;
+
+        var restored = JsonSerializer.Deserialize<ConnectionProfile>(
+            json,
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+
+        Assert.NotNull(restored);
+        Assert.False(restored.IsFavorite);
+        Assert.Null(restored.LastConnectedAtUtc);
+        Assert.Equal(0, restored.ConnectionCount);
+    }
 }
