@@ -91,44 +91,44 @@ public sealed class SshSessionFactory : ISshSessionFactory
         switch (profile.AuthenticationMethod)
         {
             case CoreAuthenticationMethod.Password:
-            {
-                var method = new PasswordAuthenticationMethod(
-                    profile.Username,
-                    credentialSecret ?? string.Empty);
-                ownedResources.Add(method);
-                return new SshAuthenticationMethod[] { method };
-            }
-
-            case CoreAuthenticationMethod.PrivateKey:
-            {
-                if (string.IsNullOrWhiteSpace(profile.PrivateKeyPath))
                 {
-                    throw new ArgumentException(
-                        "A private key path is required for private-key authentication.",
-                        nameof(profile));
+                    var method = new PasswordAuthenticationMethod(
+                        profile.Username,
+                        credentialSecret ?? string.Empty);
+                    ownedResources.Add(method);
+                    return new SshAuthenticationMethod[] { method };
                 }
 
-                var keyFile = string.IsNullOrEmpty(credentialSecret)
-                    ? new PrivateKeyFile(profile.PrivateKeyPath)
-                    : new PrivateKeyFile(profile.PrivateKeyPath, credentialSecret);
-                var method = new PrivateKeyAuthenticationMethod(profile.Username, keyFile);
-                ownedResources.Add(method);
-                return new SshAuthenticationMethod[] { method };
-            }
+            case CoreAuthenticationMethod.PrivateKey:
+                {
+                    if (string.IsNullOrWhiteSpace(profile.PrivateKeyPath))
+                    {
+                        throw new ArgumentException(
+                            "A private key path is required for private-key authentication.",
+                            nameof(profile));
+                    }
+
+                    var keyFile = string.IsNullOrEmpty(credentialSecret)
+                        ? new PrivateKeyFile(profile.PrivateKeyPath)
+                        : new PrivateKeyFile(profile.PrivateKeyPath, credentialSecret);
+                    var method = new PrivateKeyAuthenticationMethod(profile.Username, keyFile);
+                    ownedResources.Add(method);
+                    return new SshAuthenticationMethod[] { method };
+                }
 
             case CoreAuthenticationMethod.KeyboardInteractive:
-            {
-                var method = new KeyboardInteractiveAuthenticationMethod(profile.Username);
-                method.AuthenticationPrompt += (_, args) =>
                 {
-                    foreach (var prompt in args.Prompts)
+                    var method = new KeyboardInteractiveAuthenticationMethod(profile.Username);
+                    method.AuthenticationPrompt += (_, args) =>
                     {
-                        prompt.Response = credentialSecret ?? string.Empty;
-                    }
-                };
-                ownedResources.Add(method);
-                return new SshAuthenticationMethod[] { method };
-            }
+                        foreach (var prompt in args.Prompts)
+                        {
+                            prompt.Response = credentialSecret ?? string.Empty;
+                        }
+                    };
+                    ownedResources.Add(method);
+                    return new SshAuthenticationMethod[] { method };
+                }
 
             case CoreAuthenticationMethod.Agent:
                 throw new NotSupportedException(
