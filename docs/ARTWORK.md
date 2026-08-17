@@ -30,6 +30,7 @@
 | 文件 | 来源与用途 |
 | --- | --- |
 | `src/MeowSSH.App/Assets/Brand/meowssh-mark.png` | `tools/GenerateBrandAssets.ps1` 确定性生成的 256×256 窗口图标 |
+| `src/MeowSSH.App/Assets/Brand/meowssh.ico` | 同一脚本生成的 16、24、32、48、64、128、256 像素多尺寸应用图标；由 MSBuild 嵌入 Windows 可执行文件 |
 
 图标是纯色几何构图：深海军蓝背景、梅粉猫形轮廓和青色 `>_` 终端字形。它没有角色、眼镜、渐变、霓虹光晕或照片质感，也不依赖 ImageGen。项目曾探索过图像生成的霓虹图标草稿，但该稿**未被采用，也不在运行时资源路径中**。
 
@@ -39,7 +40,9 @@
 pwsh -File tools/GenerateBrandAssets.ps1
 ```
 
-脚本输出固定为 `src/MeowSSH.App/Assets/Brand/meowssh-mark.png`；`MainWindow.axaml` 通过 `/Assets/Brand/meowssh-mark.png` 使用它。角色插画提示中的“no logo”只表示不要让生成模型把 Logo 烘焙进插画，并不禁止这个独立的项目品牌图标。
+脚本同时输出 `meowssh-mark.png` 与 `meowssh.ico`。`MainWindow.axaml` 通过 `/Assets/Brand/meowssh-mark.png` 设置窗口图标，项目文件通过 `ApplicationIcon` 将 ICO 嵌入 Windows 应用宿主。角色插画提示中的“no logo”只表示不要让生成模型把 Logo 烘焙进插画，并不禁止这个独立的项目品牌图标。
+
+README 横幅与软件截图由 `tools/GenerateReadmeMedia.ps1` 从真实 Headless UI 预览确定性生成到 `docs/images`。横幅只组合项目品牌与实际界面，不生成额外人物或概念界面。
 
 ## 当前显示方式
 

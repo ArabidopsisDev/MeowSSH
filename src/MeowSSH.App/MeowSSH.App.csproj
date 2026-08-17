@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Brand\meowssh.ico</ApplicationIcon>
     <AssemblyName>MeowSSH</AssemblyName>
     <RootNamespace>MeowSSH.App</RootNamespace>
   </PropertyGroup>

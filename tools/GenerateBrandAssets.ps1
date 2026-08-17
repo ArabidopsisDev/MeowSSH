@@ -1,5 +1,6 @@
 param(
-    [string]$OutputPath = (Join-Path $PSScriptRoot '..\src\MeowSSH.App\Assets\Brand\meowssh-mark.png')
+    [string]$OutputPath = (Join-Path $PSScriptRoot '..\src\MeowSSH.App\Assets\Brand\meowssh-mark.png'),
+    [string]$IconOutputPath = (Join-Path $PSScriptRoot '..\src\MeowSSH.App\Assets\Brand\meowssh.ico')
 )
 
 Add-Type -AssemblyName System.Drawing
@@ -40,6 +41,66 @@ try {
     $resolvedOutput = [System.IO.Path]::GetFullPath($OutputPath)
     [System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($resolvedOutput)) | Out-Null
     $bitmap.Save($resolvedOutput, [System.Drawing.Imaging.ImageFormat]::Png)
+
+    $iconImages = foreach ($size in @(16, 24, 32, 48, 64, 128, 256)) {
+        $iconBitmap = [System.Drawing.Bitmap]::new(
+            $size,
+            $size,
+            [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+        $iconGraphics = [System.Drawing.Graphics]::FromImage($iconBitmap)
+        $iconStream = [System.IO.MemoryStream]::new()
+
+        try {
+            $iconGraphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+            $iconGraphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+            $iconGraphics.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+            $iconGraphics.DrawImage($bitmap, 0, 0, $size, $size)
+            $iconBitmap.Save($iconStream, [System.Drawing.Imaging.ImageFormat]::Png)
+
+            [pscustomobject]@{
+                Size = $size
+                Data = $iconStream.ToArray()
+            }
+        }
+        finally {
+            $iconStream.Dispose()
+            $iconGraphics.Dispose()
+            $iconBitmap.Dispose()
+        }
+    }
+
+    $resolvedIconOutput = [System.IO.Path]::GetFullPath($IconOutputPath)
+    [System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($resolvedIconOutput)) | Out-Null
+    $iconFile = [System.IO.File]::Create($resolvedIconOutput)
+    $iconWriter = [System.IO.BinaryWriter]::new($iconFile)
+
+    try {
+        $iconWriter.Write([uint16]0)
+        $iconWriter.Write([uint16]1)
+        $iconWriter.Write([uint16]$iconImages.Count)
+
+        $imageOffset = 6 + (16 * $iconImages.Count)
+        foreach ($iconImage in $iconImages) {
+            $dimension = if ($iconImage.Size -eq 256) { 0 } else { $iconImage.Size }
+            $iconWriter.Write([byte]$dimension)
+            $iconWriter.Write([byte]$dimension)
+            $iconWriter.Write([byte]0)
+            $iconWriter.Write([byte]0)
+            $iconWriter.Write([uint16]1)
+            $iconWriter.Write([uint16]32)
+            $iconWriter.Write([uint32]$iconImage.Data.Length)
+            $iconWriter.Write([uint32]$imageOffset)
+            $imageOffset += $iconImage.Data.Length
+        }
+
+        foreach ($iconImage in $iconImages) {
+            $iconWriter.Write($iconImage.Data)
+        }
+    }
+    finally {
+        $iconWriter.Dispose()
+        $iconFile.Dispose()
+    }
 }
 finally {
     $glyphPen.Dispose()

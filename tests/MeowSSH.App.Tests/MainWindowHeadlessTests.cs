@@ -41,6 +41,7 @@ public sealed class MainWindowHeadlessTests
             Assert.NotNull(window.FindControl<TextBox>("SessionSearchBox"));
             Assert.NotNull(window.FindControl<Button>("CommandPaletteButton"));
             Assert.NotNull(window.FindControl<Border>("TerminalSearchPanel"));
+            Assert.NotNull(window.Icon);
             Assert.Equal(
                 VerticalAlignment.Center,
                 window.FindControl<Button>("HeaderNewConnectionButton")?.VerticalContentAlignment);
