@@ -76,6 +76,8 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     public int RecentProfileCount => Profiles.Count(profile => profile.LastConnectedAtUtc is not null);
 
+    public bool HasRecentProfiles => RecentProfiles.Count > 0;
+
     public bool HasTabs => Tabs.Count > 0;
 
     public bool IsDarkTheme => !IsLightTheme;
@@ -668,6 +670,8 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         {
             RecentProfiles.Add(profile);
         }
+
+        OnPropertyChanged(nameof(HasRecentProfiles));
 
         RefreshVisibleProfiles();
     }

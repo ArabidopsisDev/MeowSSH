@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -39,6 +41,15 @@ public sealed class MainWindowHeadlessTests
             Assert.NotNull(window.FindControl<TextBox>("SessionSearchBox"));
             Assert.NotNull(window.FindControl<Button>("CommandPaletteButton"));
             Assert.NotNull(window.FindControl<Border>("TerminalSearchPanel"));
+            Assert.Equal(
+                VerticalAlignment.Center,
+                window.FindControl<Button>("HeaderNewConnectionButton")?.VerticalContentAlignment);
+            Assert.Equal(
+                VerticalAlignment.Center,
+                window.FindControl<ToggleButton>("AllProfilesFilter")?.VerticalContentAlignment);
+            Assert.Equal(
+                VerticalAlignment.Center,
+                window.FindControl<TextBox>("QuickConnectBox")?.VerticalContentAlignment);
             Assert.Equal("MeowSSH", window.Title);
             Assert.Single(context.ViewModel.VisibleProfiles);
         }
@@ -76,6 +87,11 @@ public sealed class MainWindowHeadlessTests
                 Path.Combine(previewDirectory.FullName, "meowssh-day.png"));
             CaptureTheme(window, context.ViewModel, ThemeVariant.Dark,
                 Path.Combine(previewDirectory.FullName, "meowssh-night.png"));
+
+            window.Width = 980;
+            window.Height = 620;
+            CaptureTheme(window, context.ViewModel, ThemeVariant.Light,
+                Path.Combine(previewDirectory.FullName, "meowssh-minimum.png"));
         }
         finally
         {
@@ -140,8 +156,14 @@ public sealed class MainWindowHeadlessTests
             tab.SearchQuery = "meow";
             tab.OpenSearchCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
-            Assert.True(window.FindControl<Border>("TerminalSearchPanel")?.IsVisible);
+            var searchPanel = window.FindControl<Border>("TerminalSearchPanel");
+            var contentHost = window.FindControl<ContentControl>("TerminalContentHost");
+            Assert.True(searchPanel?.IsVisible);
             Assert.NotNull(window.FindControl<TextBox>("TerminalSearchBox"));
+            Assert.NotNull(contentHost);
+            Assert.True(
+                contentHost.Bounds.Y >= searchPanel!.Bounds.Bottom,
+                $"Terminal search overlapped the terminal surface. Search={searchPanel.Bounds}, Content={contentHost.Bounds}.");
             CaptureTheme(window, context.ViewModel, ThemeVariant.Dark,
                 Path.Combine(previewDirectory.FullName, "meowssh-terminal-search.png"));
         }

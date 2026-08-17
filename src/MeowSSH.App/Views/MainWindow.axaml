@@ -29,9 +29,10 @@
       <Border x:Name="HeaderSidebar" Grid.Column="0" Background="{DynamicResource MeowSSH.Brush.Sidebar}">
         <Grid Margin="14,0,10,0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
           <Image Width="25" Height="25" VerticalAlignment="Center" Source="/Assets/Brand/meowssh-mark.png" />
-          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
             <TextBlock Text="MeowSSH" Classes="brand" />
-            <TextBlock Text="SSH WORKBENCH" Classes="caption" FontSize="9.5" LetterSpacing="0.8" />
+            <TextBlock Text="SSH WORKBENCH" Classes="caption" FontSize="10.5" LineHeight="13"
+                       LetterSpacing="0.6" />
           </StackPanel>
           <Button Grid.Column="2" Classes="flat icon" Command="{Binding NewProfileCommand}"
                   ToolTip.Tip="新建会话  Ctrl+Shift+N">
@@ -43,30 +44,34 @@
 
       <Border Grid.Column="2" Background="{DynamicResource MeowSSH.Brush.Workbench}"
               BorderBrush="{DynamicResource MeowSSH.Brush.Border}" BorderThickness="0,0,0,1">
-        <Grid Margin="10,0,12,0" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+        <Grid Margin="10,0,12,0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
           <Button x:Name="SidebarToggleButton" Grid.Column="0" Classes="flat icon"
                   Click="ToggleSidebar_Click" ToolTip.Tip="显示/隐藏会话库  Ctrl+B">
             <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.Terminal}" />
           </Button>
           <Button x:Name="CommandPaletteButton" Grid.Column="1" Classes="command-trigger"
-                  Width="390" HorizontalAlignment="Left" Click="OpenCommandPalette_Click"
+                  MinWidth="220" MaxWidth="390" HorizontalAlignment="Stretch" Click="OpenCommandPalette_Click"
                   ToolTip.Tip="命令面板  Ctrl+K">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
-              <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.Search}" />
-              <TextBlock Grid.Column="1" Text="搜索会话或运行命令" Classes="secondary" VerticalAlignment="Center" />
-              <Border Grid.Column="2" Classes="keycap">
-                <TextBlock Text="Ctrl K" Classes="caption" FontFamily="{StaticResource MeowSSH.Font.Terminal}" />
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9" VerticalAlignment="Center">
+              <Path Classes="icon" VerticalAlignment="Center" Data="{StaticResource MeowSSH.Icon.Search}" />
+              <TextBlock Grid.Column="1" Text="搜索会话或运行命令" Classes="secondary"
+                         LineHeight="18" VerticalAlignment="Center" />
+              <Border Grid.Column="2" Classes="keycap" VerticalAlignment="Center">
+                <TextBlock Text="Ctrl K" Classes="caption" LineHeight="14" VerticalAlignment="Center"
+                           FontFamily="{StaticResource MeowSSH.Font.Terminal}" />
               </Border>
             </Grid>
           </Button>
-          <Button Grid.Column="3" Classes="flat icon" Click="OpenSettings_Click" ToolTip.Tip="设置  Ctrl+,">
+          <Button Grid.Column="2" Classes="flat icon" Click="OpenSettings_Click" ToolTip.Tip="设置  Ctrl+,">
             <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.Settings}" />
           </Button>
-          <Button Grid.Column="4" Classes="primary" Command="{Binding NewProfileCommand}">
-            <StackPanel Orientation="Horizontal" Spacing="7">
+          <Button x:Name="HeaderNewConnectionButton" Grid.Column="3" Classes="primary"
+                  Command="{Binding NewProfileCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
               <Path Classes="icon" Stroke="{DynamicResource MeowSSH.Brush.OnAccent}"
-                    Data="{StaticResource MeowSSH.Icon.Add}" />
-              <TextBlock Text="新建连接" Foreground="{DynamicResource MeowSSH.Brush.OnAccent}" />
+                    VerticalAlignment="Center" Data="{StaticResource MeowSSH.Icon.Add}" />
+              <TextBlock Text="新建连接" LineHeight="18" VerticalAlignment="Center"
+                         Foreground="{DynamicResource MeowSSH.Brush.OnAccent}" />
             </StackPanel>
           </Button>
         </Grid>
@@ -83,7 +88,8 @@
       <Border x:Name="SidebarPanel" Grid.Column="0" Background="{DynamicResource MeowSSH.Brush.Sidebar}">
         <Grid RowDefinitions="52,38,*,44">
           <Grid Grid.Row="0" Margin="10,9,10,7" ColumnDefinitions="*,32" ColumnSpacing="6">
-            <TextBox x:Name="QuickConnectBox" Grid.Column="0" Text="{Binding QuickConnectText}"
+            <TextBox x:Name="QuickConnectBox" Grid.Column="0" Height="32" VerticalAlignment="Center"
+                     Text="{Binding QuickConnectText}"
                      KeyDown="QuickConnectBox_KeyDown" PlaceholderText="快速连接  user@host:22" />
             <Button Grid.Column="1" Classes="flat icon" Command="{Binding QuickConnectCommand}" ToolTip.Tip="快速连接">
               <Path Classes="icon signal" Data="M 2,8 L 14,8 M 10,4 L 14,8 L 10,12" />
@@ -93,30 +99,33 @@
           <Grid Grid.Row="1" Margin="8,1,8,5" ColumnDefinitions="*,*,*" ColumnSpacing="3">
             <ToggleButton x:Name="AllProfilesFilter" Grid.Column="0" Classes="profile-filter"
                           IsChecked="True" Click="ProfileFilter_Click">
-              <StackPanel Orientation="Horizontal" Spacing="4">
-                <TextBlock Text="全部" /><TextBlock Text="{Binding TotalProfileCount}" Classes="caption" />
+              <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="全部" FontSize="12" LineHeight="16" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding TotalProfileCount}" FontSize="12" LineHeight="16"
+                           VerticalAlignment="Center" Foreground="{DynamicResource MeowSSH.Brush.TextMuted}" />
               </StackPanel>
             </ToggleButton>
             <ToggleButton x:Name="FavoriteProfilesFilter" Grid.Column="1" Classes="profile-filter"
                           Click="ProfileFilter_Click">
-              <StackPanel Orientation="Horizontal" Spacing="4">
-                <TextBlock Text="收藏" /><TextBlock Text="{Binding FavoriteProfileCount}" Classes="caption" />
+              <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="收藏" FontSize="12" LineHeight="16" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding FavoriteProfileCount}" FontSize="12" LineHeight="16"
+                           VerticalAlignment="Center" Foreground="{DynamicResource MeowSSH.Brush.TextMuted}" />
               </StackPanel>
             </ToggleButton>
             <ToggleButton x:Name="RecentProfilesFilter" Grid.Column="2" Classes="profile-filter"
                           Click="ProfileFilter_Click">
-              <StackPanel Orientation="Horizontal" Spacing="4">
-                <TextBlock Text="最近" /><TextBlock Text="{Binding RecentProfileCount}" Classes="caption" />
+              <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="最近" FontSize="12" LineHeight="16" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding RecentProfileCount}" FontSize="12" LineHeight="16"
+                           VerticalAlignment="Center" Foreground="{DynamicResource MeowSSH.Brush.TextMuted}" />
               </StackPanel>
             </ToggleButton>
           </Grid>
 
-          <Grid Grid.Row="2" RowDefinitions="38,*">
-            <Grid Grid.Row="0" Margin="10,3,10,5" ColumnDefinitions="Auto,*">
-              <TextBlock Text="会话库" Classes="section" VerticalAlignment="Center" />
-              <TextBox x:Name="SessionSearchBox" Grid.Column="1" Margin="14,0,0,0" Height="30" MinHeight="30"
-                       Text="{Binding SearchText}" PlaceholderText="筛选名称、主机、标签" />
-            </Grid>
+          <Grid Grid.Row="2" RowDefinitions="42,*">
+            <TextBox x:Name="SessionSearchBox" Grid.Row="0" Margin="10,4,10,6" Height="32" MinHeight="32"
+                     Text="{Binding SearchText}" PlaceholderText="搜索会话名称、主机或标签" />
 
             <ListBox x:Name="ProfilesListBox" Grid.Row="1" Classes="session-list"
                      ItemsSource="{Binding VisibleProfiles}" SelectedItem="{Binding SelectedProfile}"
@@ -145,16 +154,19 @@
                     </Border>
                     <Border Grid.Column="1" Background="Transparent" Padding="3" DoubleTapped="ProfileRow_DoubleTapped"
                             ToolTip.Tip="双击或按 Enter 连接">
-                      <StackPanel VerticalAlignment="Center" Spacing="1">
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <StackPanel VerticalAlignment="Center" Spacing="0">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" LineHeight="18"
+                                   TextTrimming="CharacterEllipsis" />
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                          <StackPanel Orientation="Horizontal" Spacing="0">
-                            <TextBlock Text="{Binding Username}" Classes="caption" />
-                            <TextBlock Text="@" Classes="caption" />
-                            <TextBlock Text="{Binding Host}" Classes="caption" TextTrimming="CharacterEllipsis" />
-                          </StackPanel>
+                          <Grid ColumnDefinitions="Auto,Auto,*">
+                            <TextBlock Text="{Binding Username}" Classes="caption" LineHeight="16"
+                                       MaxWidth="78" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Text="@" Classes="caption" LineHeight="16" />
+                            <TextBlock Grid.Column="2" Text="{Binding Host}" Classes="caption" LineHeight="16"
+                                       TextTrimming="CharacterEllipsis" />
+                          </Grid>
                           <TextBlock Grid.Column="1" Text="{Binding LastConnectedAtUtc, StringFormat='{}{0:MM-dd HH:mm}'}"
-                                     Classes="caption" />
+                                     Classes="caption" LineHeight="16" VerticalAlignment="Center" />
                         </Grid>
                       </StackPanel>
                     </Border>
@@ -210,20 +222,21 @@
       <Border Grid.Column="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
 
       <Grid Grid.Column="2" Background="{DynamicResource MeowSSH.Brush.Workbench}">
-        <Grid RowDefinitions="40,*" IsVisible="{Binding HasTabs}">
+        <Grid RowDefinitions="40,Auto,*" IsVisible="{Binding HasTabs}">
           <Grid Grid.Row="0" ColumnDefinitions="*,40,40,40" Background="{DynamicResource MeowSSH.Brush.Workbench}">
             <ListBox Grid.Column="0" Classes="tab-strip" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}"
                      ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
               <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:TerminalTabViewModel" x:CompileBindings="False">
-                  <Grid ColumnDefinitions="Auto,*,24" Height="36" ColumnSpacing="7">
+                  <Grid ColumnDefinitions="Auto,*,28" MinHeight="38" ColumnSpacing="7" VerticalAlignment="Center">
                     <Ellipse Width="6" Height="6" VerticalAlignment="Center"
                              Fill="{DynamicResource MeowSSH.Brush.Success}" IsVisible="{Binding IsConnected}" />
                     <Ellipse Width="6" Height="6" VerticalAlignment="Center"
                              Fill="{DynamicResource MeowSSH.Brush.Warning}" IsVisible="{Binding CanReconnect}" />
-                    <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <Button Grid.Column="2" Width="24" Height="24" MinWidth="24" MinHeight="24" Padding="6"
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" LineHeight="18"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Width="28" Height="28" MinWidth="28" MinHeight="28" Padding="7"
                             Classes="flat tab-close" Command="{Binding $parent[Window].DataContext.CloseTabCommand}"
                             CommandParameter="{Binding}" ToolTip.Tip="关闭标签">
                       <Path Classes="icon" Width="11" Height="11" Data="{StaticResource MeowSSH.Icon.Close}" />
@@ -246,10 +259,42 @@
             <Button Grid.Column="3" Classes="flat icon" Command="{Binding NewProfileCommand}" ToolTip.Tip="新建会话">
               <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.Add}" />
             </Button>
-            <Border Grid.ColumnSpan="4" VerticalAlignment="Bottom" Height="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
+            <Border Grid.ColumnSpan="4" VerticalAlignment="Bottom" Height="1"
+                    Background="{DynamicResource MeowSSH.Brush.Border}" />
           </Grid>
 
-          <ContentControl Grid.Row="1" Content="{Binding SelectedTab}">
+          <Border x:Name="TerminalSearchPanel" Grid.Row="1" Classes="terminal-search"
+                  HorizontalAlignment="Right" Margin="0,6,14,6"
+                  IsVisible="{Binding SelectedTab.IsSearchOpen, FallbackValue=False, TargetNullValue=False}">
+            <Grid ColumnDefinitions="220,Auto,Auto,32,32,32" ColumnSpacing="5">
+              <TextBox x:Name="TerminalSearchBox" Grid.Column="0" Height="32" MinHeight="32"
+                       Text="{Binding SelectedTab.SearchQuery}" PlaceholderText="在终端历史中搜索"
+                       KeyDown="TerminalSearchBox_KeyDown" />
+              <ToggleButton Grid.Column="1" Classes="search-case-toggle" Height="32" MinHeight="32"
+                            IsChecked="{Binding SelectedTab.SearchCaseSensitive}" ToolTip.Tip="区分大小写">
+                <TextBlock Text="Aa" LineHeight="16" VerticalAlignment="Center"
+                           FontFamily="{StaticResource MeowSSH.Font.Terminal}" FontWeight="SemiBold" />
+              </ToggleButton>
+              <TextBlock Grid.Column="2" Text="{Binding SelectedTab.SearchSummary}" Classes="caption"
+                         LineHeight="16" MinWidth="58" VerticalAlignment="Center" TextAlignment="Center" />
+              <Button Grid.Column="3" Classes="flat icon" Width="32" Height="32" MinWidth="32" MinHeight="32"
+                      Command="{Binding SelectedTab.PreviousSearchMatchCommand}" ToolTip.Tip="上一个  Shift+Enter">
+                <Path Classes="icon" Width="13" Height="13" Data="{StaticResource MeowSSH.Icon.Chevron}"
+                      RenderTransformOrigin="50%,50%" RenderTransform="rotate(180deg)" />
+              </Button>
+              <Button Grid.Column="4" Classes="flat icon" Width="32" Height="32" MinWidth="32" MinHeight="32"
+                      Command="{Binding SelectedTab.NextSearchMatchCommand}" ToolTip.Tip="下一个  Enter">
+                <Path Classes="icon" Width="13" Height="13" Data="{StaticResource MeowSSH.Icon.Chevron}" />
+              </Button>
+              <Button Grid.Column="5" Classes="flat icon" Width="32" Height="32" MinWidth="32" MinHeight="32"
+                      Command="{Binding SelectedTab.CloseSearchCommand}" ToolTip.Tip="关闭  Esc">
+                <Path Classes="icon" Width="11" Height="11" Data="{StaticResource MeowSSH.Icon.Close}" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <ContentControl x:Name="TerminalContentHost" Grid.Row="2" Content="{Binding SelectedTab}"
+                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
             <ContentControl.ContentTemplate>
               <DataTemplate x:DataType="vm:TerminalTabViewModel" x:CompileBindings="False">
                 <Grid Background="{DynamicResource MeowSSH.Brush.Terminal}" ClipToBounds="True">
@@ -263,10 +308,10 @@
                            Source="/Assets/Artwork/watermark-night.png"
                            IsVisible="{Binding $parent[Window].DataContext.IsDarkTheme}" />
                   </Grid>
-                   <controls:TerminalView Buffer="{Binding Buffer}" Session="{Binding Session}"
-                                          SearchMatches="{Binding SearchMatches}"
-                                          ActiveSearchMatch="{Binding ActiveSearchMatch}"
-                                          TerminalFontFamily="{Binding $parent[Window].DataContext.TerminalFontFamily}"
+                  <controls:TerminalView Buffer="{Binding Buffer}" Session="{Binding Session}"
+                                         SearchMatches="{Binding SearchMatches}"
+                                         ActiveSearchMatch="{Binding ActiveSearchMatch}"
+                                         TerminalFontFamily="{Binding $parent[Window].DataContext.TerminalFontFamily}"
                                          TerminalFontSize="{Binding $parent[Window].DataContext.TerminalFontSize}"
                                          TerminalPadding="12,10" TerminalBackground="Transparent"
                                          TerminalForeground="{DynamicResource MeowSSH.Brush.TerminalText}"
@@ -278,26 +323,30 @@
           </ContentControl>
         </Grid>
 
-        <Grid IsVisible="{Binding !HasTabs}" ColumnDefinitions="48*,52*"
+        <Grid IsVisible="{Binding !HasTabs}" ColumnDefinitions="56*,44*"
               Background="{DynamicResource MeowSSH.Brush.Workbench}">
-          <Grid Grid.Column="0" Margin="44,36,30,36">
-            <StackPanel Width="360" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="18">
+          <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="40,92,28,36" MaxWidth="420" HorizontalAlignment="Stretch"
+                        VerticalAlignment="Top" Spacing="18">
               <StackPanel Spacing="7">
-                <TextBlock Text="SSH 工作台" Classes="section" Foreground="{DynamicResource MeowSSH.Brush.AccentText}" />
+                <TextBlock Text="SSH 工作台" Classes="section"
+                           Foreground="{DynamicResource MeowSSH.Brush.AccentText}" />
                 <TextBlock Text="开始一个远程会话" Classes="hero" />
-                <TextBlock Text="从会话库继续工作，或快速连接一台新主机。命令、设置和会话操作都可以从 Ctrl+K 打开。"
-                           Classes="secondary" TextWrapping="Wrap" MaxWidth="360" />
+                <TextBlock Text="从会话库继续工作，或快速连接一台新主机。&#10;命令、设置和会话操作都可从 Ctrl+K 打开。"
+                           Classes="secondary" LineHeight="20" TextWrapping="Wrap" />
               </StackPanel>
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Classes="primary" Content="新建连接" Command="{Binding NewProfileCommand}" />
-                <Button Content="快速连接" Click="FocusQuickConnect_Click" />
-                <Button Content="导入会话" Click="ImportProfiles_Click" />
-              </StackPanel>
+              <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Button Grid.Column="0" Classes="primary" Content="新建连接" Command="{Binding NewProfileCommand}" />
+                <Button Grid.Column="1" Content="快速连接" Click="FocusQuickConnect_Click" />
+                <Button Grid.Column="2" Content="导入会话" Click="ImportProfiles_Click" />
+              </Grid>
               <Border Height="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
-              <StackPanel Spacing="9">
+              <StackPanel Spacing="9" IsVisible="{Binding HasRecentProfiles}">
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Text="最近连接" Classes="section" />
-                  <TextBlock Grid.Column="1" Text="保持上下文，不自动连接" Classes="caption" />
+                  <TextBlock Grid.Column="1" Text="保持上下文，不自动连接" Classes="caption"
+                             MaxWidth="170" TextTrimming="CharacterEllipsis" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding RecentProfiles}">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -305,20 +354,29 @@
                     <DataTemplate x:DataType="models:ConnectionProfile" x:CompileBindings="False">
                       <Button Classes="recent-session" Height="38"
                               Command="{Binding $parent[Window].DataContext.ConnectProfileCommand}" CommandParameter="{Binding}">
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
-                          <Path Classes="icon signal" Width="14" Height="14" Data="{StaticResource MeowSSH.Icon.Terminal}" />
-                          <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                          <TextBlock Grid.Column="2" Text="{Binding Host}" Classes="caption" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9" VerticalAlignment="Center">
+                          <Path Classes="icon signal" Width="14" Height="14" VerticalAlignment="Center"
+                                Data="{StaticResource MeowSSH.Icon.Terminal}" />
+                          <TextBlock Grid.Column="1" Text="{Binding Name}" LineHeight="18"
+                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="2" Text="{Binding Host}" Classes="caption" LineHeight="16"
+                                     MaxWidth="120" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </Grid>
                       </Button>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </StackPanel>
-              <TextBlock Text="Ctrl+Shift+N  新建    Ctrl+K  命令面板    Ctrl+B  侧栏"
-                         Classes="caption" FontFamily="{StaticResource MeowSSH.Font.Terminal}" />
+              <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="18" HorizontalAlignment="Left">
+                <TextBlock Grid.Column="0" Text="Ctrl+Shift+N  新建" Classes="caption" LineHeight="16"
+                           FontFamily="{StaticResource MeowSSH.Font.Terminal}" />
+                <TextBlock Grid.Column="1" Text="Ctrl+K  命令面板" Classes="caption" LineHeight="16"
+                           FontFamily="{StaticResource MeowSSH.Font.Terminal}" />
+                <TextBlock Grid.Column="2" Text="Ctrl+B  侧栏" Classes="caption" LineHeight="16"
+                           FontFamily="{StaticResource MeowSSH.Font.Terminal}" />
+              </Grid>
             </StackPanel>
-          </Grid>
+          </ScrollViewer>
 
           <Border Grid.Column="1" BorderBrush="{DynamicResource MeowSSH.Brush.Border}" BorderThickness="1,0,0,0"
                   ClipToBounds="True" IsVisible="{Binding ShowAppArtwork}">
@@ -328,44 +386,9 @@
               <Image Stretch="UniformToFill" Opacity="{Binding AppArtworkOpacity}" IsHitTestVisible="False"
                      Source="/Assets/Artwork/app-night.png" IsVisible="{Binding IsDarkTheme}" />
               <Border Background="{DynamicResource MeowSSH.Brush.Overlay}" Opacity="0.12" />
-              <Border Margin="18" Padding="8,5" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                      Background="{DynamicResource MeowSSH.Brush.Overlay}" CornerRadius="4">
-                <TextBlock Text="MEOWSSH / DAY + NIGHT" Classes="caption"
-                           FontFamily="{StaticResource MeowSSH.Font.Terminal}" />
-              </Border>
             </Grid>
           </Border>
         </Grid>
-
-        <Border x:Name="TerminalSearchPanel" Classes="terminal-search"
-                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,48,14,0"
-                IsVisible="{Binding SelectedTab.IsSearchOpen, FallbackValue=False, TargetNullValue=False}">
-          <Grid ColumnDefinitions="220,Auto,Auto,32,32,32" ColumnSpacing="5">
-            <TextBox x:Name="TerminalSearchBox" Grid.Column="0" Height="30" MinHeight="30"
-                     Text="{Binding SelectedTab.SearchQuery}" PlaceholderText="在终端历史中搜索"
-                     KeyDown="TerminalSearchBox_KeyDown" />
-            <ToggleButton Grid.Column="1" Classes="search-case-toggle" Height="30" MinHeight="30"
-                          IsChecked="{Binding SelectedTab.SearchCaseSensitive}"
-                          ToolTip.Tip="区分大小写">
-              <TextBlock Text="Aa" FontFamily="{StaticResource MeowSSH.Font.Terminal}" FontWeight="SemiBold" />
-            </ToggleButton>
-            <TextBlock Grid.Column="2" Text="{Binding SelectedTab.SearchSummary}" Classes="caption"
-                       MinWidth="58" VerticalAlignment="Center" TextAlignment="Center" />
-            <Button Grid.Column="3" Classes="flat icon" Width="30" Height="30" MinWidth="30" MinHeight="30"
-                    Command="{Binding SelectedTab.PreviousSearchMatchCommand}" ToolTip.Tip="上一个  Shift+Enter">
-              <Path Classes="icon" Width="13" Height="13" Data="{StaticResource MeowSSH.Icon.Chevron}"
-                    RenderTransformOrigin="50%,50%" RenderTransform="rotate(180deg)" />
-            </Button>
-            <Button Grid.Column="4" Classes="flat icon" Width="30" Height="30" MinWidth="30" MinHeight="30"
-                    Command="{Binding SelectedTab.NextSearchMatchCommand}" ToolTip.Tip="下一个  Enter">
-              <Path Classes="icon" Width="13" Height="13" Data="{StaticResource MeowSSH.Icon.Chevron}" />
-            </Button>
-            <Button Grid.Column="5" Classes="flat icon" Width="30" Height="30" MinWidth="30" MinHeight="30"
-                    Command="{Binding SelectedTab.CloseSearchCommand}" ToolTip.Tip="关闭  Esc">
-              <Path Classes="icon" Width="11" Height="11" Data="{StaticResource MeowSSH.Icon.Close}" />
-            </Button>
-          </Grid>
-        </Border>
       </Grid>
     </Grid>
 
