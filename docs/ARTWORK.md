@@ -16,8 +16,8 @@
 
 | 文件 | 当前用途 |
 | --- | --- |
-| `src/MeowSSH.App/Assets/Artwork/app-day.png` | 白天主题空工作区主图 |
-| `src/MeowSSH.App/Assets/Artwork/app-night.png` | 夜晚主题空工作区主图 |
+| `src/MeowSSH.App/Assets/Artwork/app-day.png` | 白天主题空工作区右侧独立插画区 |
+| `src/MeowSSH.App/Assets/Artwork/app-night.png` | 夜晚主题空工作区右侧独立插画区 |
 | `src/MeowSSH.App/Assets/Artwork/watermark-day.png` | 白天主题终端底层；24-bit RGB，当前沿用日间主图画布，不是真透明图 |
 | `src/MeowSSH.App/Assets/Artwork/watermark-night.png` | 夜晚主题终端底层的紧凑角色构图；32-bit ARGB，带真实 Alpha 通道 |
 
@@ -43,12 +43,14 @@ pwsh -File tools/GenerateBrandAssets.ps1
 
 ## 当前显示方式
 
-`MainWindow.axaml` 根据资源类型分别处理：
+`MainWindow.axaml` 不再把角色图铺在全部功能内容背后，而是根据用途分层处理：
 
-- 白天/夜晚空工作区主图都使用 `UniformToFill` 铺满整个工作区；默认 `AppArtworkOpacity` 为 `0.16`；
-- 白天终端水印是 RGB 图片，使用 `UniformToFill` 铺满终端，并由 XAML 把整体不透明度降至 `0.032`；
-- 夜晚终端水印具有真实 Alpha，以约 400 px 宽靠右下显示，同时使用 `0.065` 的控件不透明度；
-- `TerminalView` 自身保持透明背景，让水印可见，同时终端底色保证字符对比度。
+- 没有打开标签时，工作区按约 `44% / 56%` 分成实际操作区与右侧独立插画区。白天/夜晚主图只在右侧使用 `UniformToFill`；默认 `AppArtworkOpacity` 为 `0.62`。
+- 设置中心可以关闭欢迎页插画，或在 `0.25`–`0.85` 范围内调整主图强度。该设置同时作用于白天和夜晚方案。
+- 白天终端水印是 RGB 图片，使用 `UniformToFill` 铺满终端；整体不透明度来自 `TerminalArtworkOpacity`。
+- 夜晚终端水印具有真实 Alpha，以 `440 px` 宽靠右下显示；它与白天水印使用同一个 `TerminalArtworkOpacity`。
+- 设置中心的“显示水印”和强度滑块同时控制昼夜终端水印；默认不透明度为 `0.045`，设置范围为 `0.015`–`0.08`。
+- `TerminalView` 自身保持透明背景，让水印可见；终端底色、文字、选区以及搜索匹配/活动匹配使用独立语义颜色保证对比度。
 
 项目曾尝试使用内置图像透明提取生成其他裁切稿，但这些草稿没有得到可用的真实 Alpha，**未被采用，也不在运行时资源中**。当前不要把 `watermark-day.png` 宣称为透明图：它仍是 RGB，只是 UI 显示得极淡。也不要在图片本身烘焙棋盘格“伪透明”背景。若以后替换白天水印，应先检查 PNG 是否为 RGBA 且 Alpha 通道真实有效。
 
@@ -90,10 +92,10 @@ signature, watermark, checkerboard transparency, busy center composition
 MeowSSH 的界面方向是“Quiet Kawaii Ops”，而不是把整块界面做成插画海报：
 
 - 运维信息密度和终端可读性优先；
-- 插画只用于空状态和终端底层，不放进每个按钮、卡片或弹窗；
-- 空状态是整块工作区的低透明背景，不是右下角悬浮海报；
+- 插画只用于空状态右侧独立区域和终端底层，不放进按钮、会话行、设置页或安全弹窗；
+- 空状态左侧保留新建、快速连接、导入和真实最近会话，右侧才展示昼夜插画，功能层与品牌层明确分开；
 - 白天强调中性灰、象牙白和少量梅粉；夜晚强调炭黑、深蓝和少量柔粉；
 - 不添加渐变玻璃卡片、虚构在线数量、假的服务器日志或大面积发光；
 - 任何新图都要分别在白天和夜晚终端上检查浅色文字、ANSI 色与选区的对比度。
 
-替换图片时，请保留相同文件名或同步修改 `MainWindow.axaml` 中的资源 URI，并在两种主题下进行实际渲染检查。
+替换图片时，请保留相同文件名或同步修改 `MainWindow.axaml` 中的资源 URI，并在两种主题、空工作区和终端搜索高亮状态下进行实际渲染检查。当前设置中心没有自定义图片选择器；`AppSettings` 中的背景路径字段仍是预留模型，不代表用户可以从界面换图。
