@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\MeowSSH.Core\MeowSSH.Core.csproj" />
+    <ProjectReference Include="..\..\src\MeowSSH.Infrastructure\MeowSSH.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
