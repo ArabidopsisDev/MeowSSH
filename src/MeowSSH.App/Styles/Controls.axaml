@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Style Selector="Window">
     <Setter Property="FontFamily" Value="{StaticResource MeowSSH.Font.Ui}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.Body}" />
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Window}" />
     <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextPrimary}" />
   </Style>
@@ -14,42 +14,105 @@
     <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextSecondary}" />
   </Style>
   <Style Selector="TextBlock.muted">
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.Caption}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextMuted}" />
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.Caption}" />
     <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextMuted}" />
   </Style>
   <Style Selector="TextBlock.section">
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.Section}" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextMuted}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextSecondary}" />
+  </Style>
+  <Style Selector="TextBlock.brand">
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.Brand}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.dialog-title">
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.DialogTitle}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.hero">
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.Hero}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.status">
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.Caption}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextSecondary}" />
+  </Style>
+  <Style Selector="TextBlock.accent-label">
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.Caption}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.AccentText}" />
+  </Style>
+
+  <Style Selector="Path.icon">
+    <Setter Property="Width" Value="{StaticResource MeowSSH.IconSize.Standard}" />
+    <Setter Property="Height" Value="{StaticResource MeowSSH.IconSize.Standard}" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Stroke" Value="{DynamicResource MeowSSH.Brush.TextSecondary}" />
+    <Setter Property="StrokeThickness" Value="1.5" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+  <Style Selector="Path.icon.large">
+    <Setter Property="Width" Value="{StaticResource MeowSSH.IconSize.Large}" />
+    <Setter Property="Height" Value="{StaticResource MeowSSH.IconSize.Large}" />
+  </Style>
+  <Style Selector="Path.icon.accent">
+    <Setter Property="Stroke" Value="{DynamicResource MeowSSH.Brush.AccentText}" />
+  </Style>
+  <Style Selector="Path.icon.signal">
+    <Setter Property="Stroke" Value="{DynamicResource MeowSSH.Brush.Signal}" />
   </Style>
 
   <Style Selector="Button">
-    <Setter Property="MinHeight" Value="30" />
-    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="MinHeight" Value="{StaticResource MeowSSH.Height.Control}" />
+    <Setter Property="Padding" Value="{StaticResource MeowSSH.Padding.Button}" />
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.Control}" />
     <Setter Property="CornerRadius" Value="{StaticResource MeowSSH.Radius.Small}" />
-    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.SurfaceRaised}" />
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Surface}" />
     <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextPrimary}" />
     <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Border}" />
     <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+        <BrushTransition Property="Foreground" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
   </Style>
   <Style Selector="Button:pointerover">
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Hover}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.BorderStrong}" />
   </Style>
   <Style Selector="Button:pressed">
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Pressed}" />
   </Style>
   <Style Selector="Button:focus-visible">
-    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Focus}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Signal}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="Button:disabled">
+    <Setter Property="Opacity" Value="0.48" />
   </Style>
   <Style Selector="Button.primary">
-    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Accent}" />
+    <Setter Property="MinHeight" Value="{StaticResource MeowSSH.Height.ControlPrimary}" />
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.AccentSolid}" />
     <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.OnAccent}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.AccentSolid}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="Button.primary:pointerover">
-    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.AccentHover}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.AccentHover}" />
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.AccentSolidHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.AccentSolidHover}" />
+  </Style>
+  <Style Selector="Button.primary:pressed">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.AccentSolid}" />
+  </Style>
+  <Style Selector="Button.primary:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Signal}" />
   </Style>
   <Style Selector="Button.flat">
     <Setter Property="Background" Value="Transparent" />
@@ -58,16 +121,49 @@
   <Style Selector="Button.flat:pointerover">
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Hover}" />
   </Style>
+  <Style Selector="Button.flat:pressed">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Pressed}" />
+  </Style>
   <Style Selector="Button.icon">
-    <Setter Property="Width" Value="30" />
-    <Setter Property="MinWidth" Value="30" />
-    <Setter Property="Height" Value="30" />
-    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Width" Value="{StaticResource MeowSSH.Height.Control}" />
+    <Setter Property="MinWidth" Value="{StaticResource MeowSSH.Height.Control}" />
+    <Setter Property="Height" Value="{StaticResource MeowSSH.Height.Control}" />
+    <Setter Property="MinHeight" Value="{StaticResource MeowSSH.Height.Control}" />
+    <Setter Property="Padding" Value="8" />
+  </Style>
+  <Style Selector="Button.command-trigger">
+    <Setter Property="Height" Value="34" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Border}" />
+  </Style>
+  <Style Selector="Button.command-trigger:pointerover">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.SurfaceElevated}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.BorderStrong}" />
+  </Style>
+  <Style Selector="Button.favorite-action">
+    <Setter Property="Opacity" Value="0.72" />
     <Setter Property="Padding" Value="6" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.favorite-action:pointerover">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Hover}" />
+  </Style>
+  <Style Selector="Button.recent-session">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Padding" Value="8,0" />
+  </Style>
+  <Style Selector="Button.recent-session:pointerover">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Hover}" />
   </Style>
   <Style Selector="Button.session">
-    <Setter Property="Height" Value="36" />
-    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Height" Value="{StaticResource MeowSSH.Height.ControlPrimary}" />
+    <Setter Property="MinHeight" Value="{StaticResource MeowSSH.Height.ControlPrimary}" />
     <Setter Property="Padding" Value="8,3" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="Background" Value="Transparent" />
@@ -77,42 +173,166 @@
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Hover}" />
   </Style>
   <Style Selector="Button.row-action">
-    <Setter Property="Opacity" Value="0.45" />
+    <Setter Property="Opacity" Value="0" />
     <Setter Property="Padding" Value="6" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.09" />
+      </Transitions>
+    </Setter>
   </Style>
   <Style Selector="Button.row-action:pointerover">
     <Setter Property="Opacity" Value="1" />
   </Style>
+  <Style Selector="Button.row-action:focus-visible">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.tab-close">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.09" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.tab-close:pointerover">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
   <Style Selector="Button.link">
+    <Setter Property="MinHeight" Value="{StaticResource MeowSSH.Height.ControlCompact}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="Transparent" />
-    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.AccentText}" />
     <Setter Property="Padding" Value="4,2" />
+  </Style>
+  <Style Selector="Button.link:pointerover">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.AccentSoft}" />
   </Style>
   <Style Selector="Button.danger">
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.ErrorSurface}" />
     <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.Error}" />
     <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Error}" />
   </Style>
+  <Style Selector="Button.danger-primary">
+    <Setter Property="MinHeight" Value="{StaticResource MeowSSH.Height.ControlPrimary}" />
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Error}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Error}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
 
   <Style Selector="TextBox">
-    <Setter Property="MinHeight" Value="30" />
-    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="MinHeight" Value="{StaticResource MeowSSH.Height.Control}" />
+    <Setter Property="Padding" Value="{StaticResource MeowSSH.Padding.Control}" />
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.Control}" />
     <Setter Property="CornerRadius" Value="{StaticResource MeowSSH.Radius.Small}" />
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Surface}" />
     <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextPrimary}" />
     <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Border}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="SelectionBrush" Value="{DynamicResource MeowSSH.Brush.Selected}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource MeowSSH.Brush.AccentSoft}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="TextBox:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.BorderStrong}" />
   </Style>
   <Style Selector="TextBox:focus-within">
-    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Focus}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Signal}" />
   </Style>
+  <Style Selector="TextBox:disabled">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+
   <Style Selector="ComboBox">
-    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="MinHeight" Value="{StaticResource MeowSSH.Height.Control}" />
+    <Setter Property="Padding" Value="{StaticResource MeowSSH.Padding.Control}" />
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.Control}" />
     <Setter Property="CornerRadius" Value="{StaticResource MeowSSH.Radius.Small}" />
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Surface}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextPrimary}" />
     <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ComboBox:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.BorderStrong}" />
+  </Style>
+  <Style Selector="ComboBox:focus-within">
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Signal}" />
+  </Style>
+  <Style Selector="ComboBox:disabled">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+  <Style Selector="CheckBox">
+    <Setter Property="MinHeight" Value="{StaticResource MeowSSH.Height.ControlCompact}" />
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.Body}" />
+  </Style>
+
+  <Style Selector="ToggleButton.profile-filter">
+    <Setter Property="Height" Value="30" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Padding" Value="7,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="ToggleButton.profile-filter:pointerover">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Hover}" />
+  </Style>
+  <Style Selector="ToggleButton.profile-filter:checked">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.AccentSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.AccentText}" />
+  </Style>
+  <Style Selector="ToggleButton.profile-filter:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.AccentSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.AccentText}" />
+  </Style>
+
+  <Style Selector="Border.keycap">
+    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.SurfaceRaised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+
+  <Style Selector="Border.terminal-search">
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.SurfaceRaised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.BorderStrong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource MeowSSH.Radius.Medium}" />
+    <Setter Property="BoxShadow" Value="0 8 28 0 #38000000" />
+  </Style>
+
+  <Style Selector="ToggleButton.search-case-toggle">
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="ToggleButton.search-case-toggle:checked">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.AccentSoft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.AccentSolid}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.AccentText}" />
+  </Style>
+  <Style Selector="Border.settings-section">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource MeowSSH.Radius.Medium}" />
   </Style>
 
   <Style Selector="Border.card">
@@ -121,35 +341,92 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="{StaticResource MeowSSH.Radius.Medium}" />
   </Style>
+  <Style Selector="Border.overlay">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Overlay}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource MeowSSH.Radius.Medium}" />
+  </Style>
+  <Style Selector="Border.warning-callout">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.ErrorSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Error}" />
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
+    <Setter Property="CornerRadius" Value="{StaticResource MeowSSH.Radius.Medium}" />
+  </Style>
 
   <Style Selector="ListBox.tab-strip">
-    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Surface}" />
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Workbench}" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
   <Style Selector="ListBox.tab-strip > ListBoxItem">
-    <Setter Property="MinWidth" Value="120" />
-    <Setter Property="MaxWidth" Value="210" />
+    <Setter Property="MinWidth" Value="128" />
+    <Setter Property="MaxWidth" Value="220" />
     <Setter Property="Height" Value="34" />
     <Setter Property="Padding" Value="10,0" />
+    <Setter Property="FontSize" Value="{StaticResource MeowSSH.FontSize.Tab}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0,0,0,2" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
   </Style>
   <Style Selector="ListBox.tab-strip > ListBoxItem:pointerover">
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Hover}" />
   </Style>
   <Style Selector="ListBox.tab-strip > ListBoxItem:selected">
-    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.SurfaceRaised}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Accent}" />
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.AccentSolid}" />
+  </Style>
+  <Style Selector="ListBox.tab-strip > ListBoxItem:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Signal}" />
   </Style>
   <Style Selector="ListBox.tab-strip > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Hover}" />
     <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextPrimary}" />
   </Style>
   <Style Selector="ListBox.tab-strip > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.SurfaceRaised}" />
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Surface}" />
     <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextPrimary}" />
+  </Style>
+  <Style Selector="ListBox.tab-strip > ListBoxItem:pointerover Button.tab-close">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="ListBox.tab-strip > ListBoxItem:selected Button.tab-close">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <Style Selector="ListBox.settings-nav">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="ListBox.settings-nav > ListBoxItem">
+    <Setter Property="Height" Value="38" />
+    <Setter Property="Margin" Value="0,2" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="ListBox.settings-nav > ListBoxItem:selected">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Selected}" />
+    <Setter Property="Foreground" Value="{DynamicResource MeowSSH.Brush.TextPrimary}" />
+  </Style>
+  <Style Selector="ListBox.command-palette">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="ListBox.command-palette > ListBoxItem">
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="Padding" Value="6,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="ListBox.command-palette > ListBoxItem:selected">
+    <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Selected}" />
   </Style>
 
   <Style Selector="ListBox.session-list">
@@ -157,18 +434,36 @@
     <Setter Property="BorderThickness" Value="0" />
   </Style>
   <Style Selector="ListBox.session-list > ListBoxItem">
-    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="MinHeight" Value="{StaticResource MeowSSH.Height.SessionRow}" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="Margin" Value="0,1" />
     <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
     <Setter Property="CornerRadius" Value="{StaticResource MeowSSH.Radius.Small}" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
   </Style>
   <Style Selector="ListBox.session-list > ListBoxItem:pointerover">
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Hover}" />
   </Style>
   <Style Selector="ListBox.session-list > ListBoxItem:selected">
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Selected}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.AccentSolid}" />
+  </Style>
+  <Style Selector="ListBox.session-list > ListBoxItem:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Signal}" />
+  </Style>
+  <Style Selector="ListBox.session-list > ListBoxItem:pointerover Button.row-action">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="ListBox.session-list > ListBoxItem:selected Button.row-action">
+    <Setter Property="Opacity" Value="1" />
   </Style>
   <Style Selector="ListBox.session-list > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Hover}" />

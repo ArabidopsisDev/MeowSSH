@@ -5,6 +5,8 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using MeowSSH.App.Controls;
 using MeowSSH.App.ViewModels;
 using MeowSSH.App.Views;
 using MeowSSH.Core.Abstractions;
@@ -34,7 +36,9 @@ public sealed class MainWindowHeadlessTests
 
             Assert.NotNull(window.FindControl<TextBox>("QuickConnectBox"));
             Assert.NotNull(window.FindControl<ListBox>("ProfilesListBox"));
-            Assert.NotNull(window.FindControl<ComboBox>("ThemeBox"));
+            Assert.NotNull(window.FindControl<TextBox>("SessionSearchBox"));
+            Assert.NotNull(window.FindControl<Button>("CommandPaletteButton"));
+            Assert.NotNull(window.FindControl<Border>("TerminalSearchPanel"));
             Assert.Equal("MeowSSH", window.Title);
             Assert.Single(context.ViewModel.VisibleProfiles);
         }
@@ -112,11 +116,34 @@ public sealed class MainWindowHeadlessTests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
+            var terminalView = Assert.Single(window.GetVisualDescendants().OfType<TerminalView>());
+            Assert.Same(tab.Buffer, terminalView.Buffer);
+            Assert.True(terminalView.Bounds.Width > 500, $"Terminal width was {terminalView.Bounds.Width}.");
+            Assert.True(terminalView.Bounds.Height > 400, $"Terminal height was {terminalView.Bounds.Height}.");
+            Assert.Contains("kubectl get pods", tab.Buffer.GetText(includeScrollback: true));
+            var visibleText = string.Join(
+                '\n',
+                tab.Buffer.SnapshotViewport().Lines.Select(line =>
+                    string.Concat(line.Cells.Where(cell => !cell.IsContinuation).Select(cell => cell.Text))));
+            Assert.True(
+                visibleText.Contains("kubectl get pods", StringComparison.Ordinal),
+                $"Visible terminal lost current output. Rows={tab.Buffer.Rows}, " +
+                $"Scrollback={tab.Buffer.ScrollbackLineCount}, Bounds={terminalView.Bounds}.");
+            terminalView.InvalidateVisual();
+
             var repositoryRoot = FindRepositoryRoot();
             var previewDirectory = Directory.CreateDirectory(
                 Path.Combine(repositoryRoot.FullName, "artifacts", "ui-preview"));
             CaptureTheme(window, context.ViewModel, ThemeVariant.Dark,
                 Path.Combine(previewDirectory.FullName, "meowssh-terminal.png"));
+
+            tab.SearchQuery = "meow";
+            tab.OpenSearchCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(window.FindControl<Border>("TerminalSearchPanel")?.IsVisible);
+            Assert.NotNull(window.FindControl<TextBox>("TerminalSearchBox"));
+            CaptureTheme(window, context.ViewModel, ThemeVariant.Dark,
+                Path.Combine(previewDirectory.FullName, "meowssh-terminal-search.png"));
         }
         finally
         {
@@ -134,6 +161,8 @@ public sealed class MainWindowHeadlessTests
     {
         Application.Current!.RequestedThemeVariant = theme;
         window.RequestedThemeVariant = theme;
+        Dispatcher.UIThread.RunJobs();
+        Thread.Sleep(60);
         Dispatcher.UIThread.RunJobs();
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
 

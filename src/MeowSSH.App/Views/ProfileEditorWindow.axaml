@@ -2,71 +2,145 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="MeowSSH.App.Views.ProfileEditorWindow"
         Width="720"
-        Height="670"
-        MinWidth="620"
-        MinHeight="580"
+        Height="700"
+        MinWidth="640"
+        MinHeight="600"
         WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource MeowSSH.Brush.Workbench}"
         Title="会话属性">
-  <Grid RowDefinitions="Auto,*,Auto" Margin="24">
-    <StackPanel Grid.Row="0" Margin="0,0,0,18" Spacing="5">
-      <TextBlock x:Name="HeadingText" Text="SSH 会话" FontSize="18" FontWeight="SemiBold" />
-      <TextBlock Text="配置主机、认证方式和终端行为。"
-                 Classes="secondary" TextWrapping="Wrap" />
-    </StackPanel>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Grid.Row="0"
+            Padding="24,20,24,16"
+            Background="{DynamicResource MeowSSH.Brush.Surface}"
+            BorderBrush="{DynamicResource MeowSSH.Brush.Border}"
+            BorderThickness="0,0,0,1">
+      <StackPanel Spacing="5">
+        <TextBlock x:Name="HeadingText" Text="SSH 会话" Classes="dialog-title" />
+        <TextBlock Text="配置连接目标、认证凭据和终端启动行为。"
+                   Classes="secondary" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
 
-    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-      <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="12">
-        <TextBlock Grid.Row="0" Text="会话名称" VerticalAlignment="Center" />
-        <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="1" PlaceholderText="例如：生产服务器" />
+    <ScrollViewer Grid.Row="1"
+                  Margin="24,20,16,12"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="0,0,8,8" Spacing="24">
+        <!-- Connection identity and endpoint. -->
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <TextBlock Grid.Column="0" Text="连接" Classes="section" VerticalAlignment="Center" />
+            <Border Grid.Column="1" Height="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
+          </Grid>
 
-        <TextBlock Grid.Row="1" Text="主机" VerticalAlignment="Center" />
-        <TextBox x:Name="HostBox" Grid.Row="1" Grid.Column="1" PlaceholderText="hostname 或 IP 地址" />
+          <StackPanel Spacing="6">
+            <TextBlock Text="会话名称" Classes="secondary" FontSize="12" />
+            <TextBox x:Name="NameBox" PlaceholderText="例如：生产服务器" />
+          </StackPanel>
 
-        <TextBlock Grid.Row="2" Text="端口" VerticalAlignment="Center" />
-        <TextBox x:Name="PortBox" Grid.Row="2" Grid.Column="1" Text="22" />
+          <Grid ColumnDefinitions="*,112" ColumnSpacing="12">
+            <StackPanel Grid.Column="0" Spacing="6">
+              <TextBlock Text="主机" Classes="secondary" FontSize="12" />
+              <TextBox x:Name="HostBox" PlaceholderText="hostname 或 IP 地址" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="6">
+              <TextBlock Text="端口" Classes="secondary" FontSize="12" />
+              <TextBox x:Name="PortBox" Text="22" HorizontalContentAlignment="Right" />
+            </StackPanel>
+          </Grid>
 
-        <TextBlock Grid.Row="3" Text="用户名" VerticalAlignment="Center" />
-        <TextBox x:Name="UsernameBox" Grid.Row="3" Grid.Column="1" />
-
-        <TextBlock Grid.Row="4" Text="认证方式" VerticalAlignment="Center" />
-        <ComboBox x:Name="AuthenticationBox" Grid.Row="4" Grid.Column="1" SelectionChanged="AuthenticationBox_SelectionChanged">
-          <ComboBoxItem Content="密码" />
-          <ComboBoxItem Content="私钥" />
-          <ComboBoxItem Content="键盘交互" />
-        </ComboBox>
-
-        <TextBlock x:Name="PrivateKeyLabel" Grid.Row="5" Text="私钥文件" VerticalAlignment="Center" />
-        <Grid x:Name="PrivateKeyPanel" Grid.Row="5" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <TextBox x:Name="PrivateKeyBox" Grid.Column="0" PlaceholderText="~/.ssh/id_ed25519" />
-          <Button x:Name="ChoosePrivateKeyButton" Grid.Column="1" Content="选择…" Click="ChoosePrivateKey_Click" />
-        </Grid>
-
-        <TextBlock x:Name="SecretLabel" Grid.Row="6" Text="密码" VerticalAlignment="Center" />
-        <TextBox x:Name="SecretBox" Grid.Row="6" Grid.Column="1" PasswordChar="●" />
-
-        <TextBlock Grid.Row="7" Text="标签" VerticalAlignment="Center" />
-        <TextBox x:Name="TagsBox" Grid.Row="7" Grid.Column="1" PlaceholderText="生产, 数据库, 收藏" />
-
-        <TextBlock Grid.Row="8" Text="启动命令" VerticalAlignment="Center" />
-        <TextBox x:Name="StartupCommandBox" Grid.Row="8" Grid.Column="1" PlaceholderText="连接后自动执行（可选）" />
-
-        <TextBlock Grid.Row="9" Text="保活间隔（秒）" VerticalAlignment="Center" />
-        <TextBox x:Name="KeepAliveBox" Grid.Row="9" Grid.Column="1" Text="30" />
-
-        <StackPanel Grid.Row="10" Grid.Column="1" Margin="0,4,0,0" Spacing="8">
-          <CheckBox x:Name="SaveProfileCheckBox" Content="保存为可复用会话" IsChecked="True" />
-          <CheckBox x:Name="RememberSessionCheckBox" Content="仅在本次应用运行期间记住凭据" />
-          <TextBlock Text="跨平台安全凭据库未配置时，MeowSSH 只保存在内存中，退出即清除。"
-                     Classes="muted" FontSize="11" TextWrapping="Wrap" />
-          <TextBlock x:Name="ValidationText" Foreground="{DynamicResource MeowSSH.Brush.Error}" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <StackPanel Grid.Column="0" Spacing="6">
+              <TextBlock Text="用户名" Classes="secondary" FontSize="12" />
+              <TextBox x:Name="UsernameBox" PlaceholderText="用于登录服务器" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="6">
+              <TextBlock Text="标签" Classes="secondary" FontSize="12" />
+              <TextBox x:Name="TagsBox" PlaceholderText="生产, 数据库, 收藏" />
+            </StackPanel>
+          </Grid>
         </StackPanel>
-      </Grid>
+
+        <!-- Authentication stays compact while preserving the existing dynamic fields. -->
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <TextBlock Grid.Column="0" Text="认证" Classes="section" VerticalAlignment="Center" />
+            <Border Grid.Column="1" Height="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
+          </Grid>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="认证方式" Classes="secondary" FontSize="12" />
+            <ComboBox x:Name="AuthenticationBox" SelectionChanged="AuthenticationBox_SelectionChanged">
+              <ComboBoxItem Content="密码" />
+              <ComboBoxItem Content="私钥" />
+              <ComboBoxItem Content="键盘交互" />
+            </ComboBox>
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock x:Name="PrivateKeyLabel" Text="私钥文件" Classes="secondary" FontSize="12" />
+            <Grid x:Name="PrivateKeyPanel" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox x:Name="PrivateKeyBox" Grid.Column="0" PlaceholderText="~/.ssh/id_ed25519" />
+              <Button x:Name="ChoosePrivateKeyButton"
+                      Grid.Column="1" Content="选择…" Click="ChoosePrivateKey_Click" />
+            </Grid>
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock x:Name="SecretLabel" Text="密码" Classes="secondary" FontSize="12" />
+            <TextBox x:Name="SecretBox" PasswordChar="●" />
+          </StackPanel>
+
+          <StackPanel Spacing="7">
+            <CheckBox x:Name="RememberSessionCheckBox" Content="仅在本次应用运行期间记住凭据" />
+            <TextBlock Text="凭据不会写入会话文件或日志，退出 MeowSSH 后即清除。"
+                       Classes="muted" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Terminal behaviour and less-frequently changed options. -->
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <TextBlock Grid.Column="0" Text="终端与高级" Classes="section" VerticalAlignment="Center" />
+            <Border Grid.Column="1" Height="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
+          </Grid>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="启动命令" Classes="secondary" FontSize="12" />
+            <TextBox x:Name="StartupCommandBox" PlaceholderText="连接后自动执行（可选）" />
+          </StackPanel>
+
+          <StackPanel Width="180" HorizontalAlignment="Left" Spacing="6">
+            <TextBlock Text="保活间隔（秒）" Classes="secondary" FontSize="12" />
+            <TextBox x:Name="KeepAliveBox" Text="30" HorizontalContentAlignment="Right" />
+          </StackPanel>
+
+          <CheckBox x:Name="SaveProfileCheckBox" Content="保存为可复用会话" IsChecked="True" />
+        </StackPanel>
+      </StackPanel>
     </ScrollViewer>
 
-    <Grid Grid.Row="2" Margin="0,18,0,0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
-      <Button Grid.Column="1" Content="取消" Click="Cancel_Click" />
-      <Button x:Name="SaveButton" Grid.Column="2" Content="保存" Click="Save_Click" />
-      <Button x:Name="SaveAndConnectButton" Grid.Column="3" Classes="primary" Content="保存并连接" Click="SaveAndConnect_Click" />
-    </Grid>
+    <!-- Sticky action footer keeps validation and actions visible while scrolling. -->
+    <Border Grid.Row="2"
+            Padding="24,14"
+            Background="{DynamicResource MeowSSH.Brush.Surface}"
+            BorderBrush="{DynamicResource MeowSSH.Brush.Border}"
+            BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+        <TextBlock x:Name="ValidationText"
+                   Grid.Column="0"
+                   Margin="0,0,16,0"
+                   Foreground="{DynamicResource MeowSSH.Brush.Error}"
+                   TextWrapping="Wrap"
+                   VerticalAlignment="Center" />
+        <Button Grid.Column="1" Content="取消" Click="Cancel_Click" />
+        <Button x:Name="SaveButton" Grid.Column="2" Content="保存" Click="Save_Click" />
+        <Button x:Name="SaveAndConnectButton"
+                Grid.Column="3"
+                Classes="primary"
+                Content="保存并连接"
+                Click="SaveAndConnect_Click" />
+      </Grid>
+    </Border>
   </Grid>
 </Window>

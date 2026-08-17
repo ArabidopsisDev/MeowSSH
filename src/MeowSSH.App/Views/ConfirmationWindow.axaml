@@ -1,27 +1,58 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="MeowSSH.App.Views.ConfirmationWindow"
-        Width="430"
-        Height="205"
+        Width="460"
+        Height="230"
         CanResize="False"
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource MeowSSH.Brush.Workbench}"
         Title="确认">
-  <Grid RowDefinitions="Auto,*,Auto" Margin="22">
-    <TextBlock x:Name="HeadingText"
-               Grid.Row="0"
-               FontSize="17"
-               FontWeight="SemiBold"
-               TextWrapping="Wrap" />
+  <Window.Styles>
+    <!-- Existing code toggles .danger; render that state as the destructive primary action. -->
+    <Style Selector="Button#ConfirmButton.danger">
+      <Setter Property="MinHeight" Value="{StaticResource MeowSSH.Height.ControlPrimary}" />
+      <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Error}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Error}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button#ConfirmButton.danger:pointerover">
+      <Setter Property="Opacity" Value="0.9" />
+    </Style>
+  </Window.Styles>
 
-    <StackPanel Grid.Row="1" Margin="0,10,0,0" Spacing="5">
-      <TextBlock x:Name="MessageText" Classes="secondary" TextWrapping="Wrap" />
-      <TextBlock x:Name="DetailText" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Grid.Row="0"
+            Padding="22,18,22,14"
+            Background="{DynamicResource MeowSSH.Brush.Surface}"
+            BorderBrush="{DynamicResource MeowSSH.Brush.Border}"
+            BorderThickness="0,0,0,1">
+      <TextBlock x:Name="HeadingText"
+                 Classes="dialog-title"
+                 TextWrapping="Wrap" />
+    </Border>
+
+    <StackPanel Grid.Row="1" Margin="22,16" Spacing="6">
+      <TextBlock x:Name="MessageText"
+                 Classes="secondary"
+                 TextWrapping="Wrap" />
+      <TextBlock x:Name="DetailText"
+                 Classes="muted"
+                 TextWrapping="Wrap" />
     </StackPanel>
 
-    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Content="取消" Click="Cancel_Click" />
-      <Button x:Name="ConfirmButton" Classes="primary" Click="Confirm_Click" />
-    </StackPanel>
+    <Border Grid.Row="2"
+            Padding="22,12"
+            Background="{DynamicResource MeowSSH.Brush.Surface}"
+            BorderBrush="{DynamicResource MeowSSH.Brush.Border}"
+            BorderThickness="0,1,0,0">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="取消" Click="Cancel_Click" />
+        <Button x:Name="ConfirmButton"
+                Classes="primary"
+                Click="Confirm_Click" />
+      </StackPanel>
+    </Border>
   </Grid>
 </Window>

@@ -1,0 +1,78 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MeowSSH.App.ViewModels"
+        x:Class="MeowSSH.App.Views.CommandPaletteWindow"
+        x:DataType="vm:CommandPaletteViewModel"
+        Width="660"
+        Height="430"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        WindowStartupLocation="CenterOwner"
+        Title="MeowSSH 命令面板">
+  <Border Margin="20"
+          Background="{DynamicResource MeowSSH.Brush.Surface}"
+          BorderBrush="{DynamicResource MeowSSH.Brush.BorderStrong}"
+          BorderThickness="1"
+          CornerRadius="6"
+          BoxShadow="0 18 46 0 #52000000">
+    <Grid RowDefinitions="54,1,*,36">
+      <Grid Grid.Row="0" Margin="16,8" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <Path Grid.Column="0" Width="16" Height="16" VerticalAlignment="Center"
+              Stretch="Uniform" Stroke="{DynamicResource MeowSSH.Brush.TextMuted}"
+              StrokeThickness="1.5" Data="{StaticResource MeowSSH.Icon.Search}" />
+        <TextBox x:Name="PaletteSearchBox"
+                 Grid.Column="1"
+                 MinHeight="36"
+                 BorderThickness="0"
+                 Background="Transparent"
+                 FontSize="15"
+                 Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
+                 PlaceholderText="搜索会话或输入命令…" />
+      </Grid>
+
+      <Border Grid.Row="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
+
+      <ListBox x:Name="PaletteResultsBox"
+               Classes="command-palette"
+               Grid.Row="2"
+               Margin="6"
+               Background="Transparent"
+               BorderThickness="0"
+               ItemsSource="{Binding Results}"
+               SelectedItem="{Binding SelectedItem}"
+               DoubleTapped="Results_DoubleTapped">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:CommandPaletteItem">
+            <Grid Height="50" Margin="4,0" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{Binding Category}" Classes="accent-label" FontSize="11.5" />
+                  <TextBlock Text="{Binding Description}" Classes="muted" FontSize="11.5"
+                             TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </StackPanel>
+              <Border Grid.Column="1" Padding="6,2" VerticalAlignment="Center"
+                      Background="{DynamicResource MeowSSH.Brush.SurfaceRaised}"
+                      BorderBrush="{DynamicResource MeowSSH.Brush.Border}"
+                      BorderThickness="1" CornerRadius="4"
+                      IsVisible="{Binding HasShortcut}">
+                <TextBlock Text="{Binding Shortcut}" Classes="muted"
+                           FontFamily="{StaticResource MeowSSH.Font.Terminal}" FontSize="10.5" />
+              </Border>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <Grid Grid.Row="3" Margin="12,0" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+        <TextBlock Text="{Binding ResultSummary}" Classes="muted" FontSize="11.5" />
+        <TextBlock Grid.Column="1" Text="↑↓ 选择   Enter 执行   Esc 关闭"
+                   Classes="muted" FontFamily="{StaticResource MeowSSH.Font.Terminal}" FontSize="10.5" />
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

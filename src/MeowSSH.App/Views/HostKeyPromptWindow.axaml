@@ -1,33 +1,97 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="MeowSSH.App.Views.HostKeyPromptWindow"
-        Width="600" Height="430" CanResize="False"
-        WindowStartupLocation="CenterOwner" Title="确认 SSH 主机密钥">
-  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="26" RowSpacing="13">
-    <TextBlock x:Name="HeadingText" Grid.Row="0" Text="首次连接到此服务器" FontSize="21" FontWeight="SemiBold" />
-    <TextBlock x:Name="DescriptionText" Grid.Row="1" Classes="secondary" TextWrapping="Wrap" />
-    <Border Grid.Row="2" Classes="card" Padding="14">
-      <StackPanel Spacing="7">
-        <TextBlock Text="SHA-256 指纹" Classes="muted" FontSize="11" />
-        <TextBlock x:Name="FingerprintText" FontFamily="{StaticResource MeowSSH.Font.Terminal}" TextWrapping="Wrap" />
-        <TextBlock x:Name="AlgorithmText" Classes="secondary" />
+        Width="620"
+        Height="450"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource MeowSSH.Brush.Workbench}"
+        Title="确认 SSH 主机密钥">
+  <Window.Styles>
+    <!-- The code-behind marks a changed-key replacement with .danger. -->
+    <Style Selector="Button#TrustAndStoreButton.danger">
+      <Setter Property="Background" Value="{DynamicResource MeowSSH.Brush.Error}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderBrush" Value="{DynamicResource MeowSSH.Brush.Error}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button#TrustAndStoreButton.danger:pointerover">
+      <Setter Property="Opacity" Value="0.9" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Grid.Row="0"
+            Padding="24,20,24,16"
+            Background="{DynamicResource MeowSSH.Brush.Surface}"
+            BorderBrush="{DynamicResource MeowSSH.Brush.Border}"
+            BorderThickness="0,0,0,1">
+      <StackPanel Spacing="6">
+        <TextBlock x:Name="HeadingText"
+                   Text="首次连接到此服务器"
+                   Classes="dialog-title" />
+        <TextBlock x:Name="DescriptionText"
+                   Classes="secondary"
+                   TextWrapping="Wrap" />
       </StackPanel>
     </Border>
-    <Border x:Name="ChangedKeyWarning" Grid.Row="3" IsVisible="False"
-            Padding="13" CornerRadius="8"
-            Background="{DynamicResource MeowSSH.Brush.ErrorSurface}"
-            BorderBrush="{DynamicResource MeowSSH.Brush.Error}" BorderThickness="1">
-      <StackPanel Spacing="5">
-        <TextBlock Text="主机密钥已变化，可能存在中间人攻击。" FontWeight="Bold" Foreground="{DynamicResource MeowSSH.Brush.Error}" />
-        <TextBlock x:Name="OldFingerprintText" Classes="secondary" FontFamily="{StaticResource MeowSSH.Font.Terminal}" TextWrapping="Wrap" />
-      </StackPanel>
-    </Border>
-    <TextBlock Grid.Row="4" Text="只有在你能通过可信渠道核对指纹时才应继续。永久信任后，后续连接会自动验证完整公钥。"
-               Classes="secondary" TextWrapping="Wrap" />
-    <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button x:Name="RejectButton" Content="取消连接" Click="Reject_Click" />
-      <Button x:Name="TrustOnceButton" Content="仅本次信任" Click="TrustOnce_Click" />
-      <Button x:Name="TrustAndStoreButton" Classes="primary" Content="永久信任" Click="TrustAndStore_Click" />
+
+    <StackPanel Grid.Row="1" Margin="24,20" Spacing="14">
+      <Border Padding="14,12"
+              Background="{DynamicResource MeowSSH.Brush.Terminal}"
+              BorderBrush="{DynamicResource MeowSSH.Brush.BorderStrong}"
+              BorderThickness="1"
+              CornerRadius="{StaticResource MeowSSH.Radius.Medium}">
+        <StackPanel Spacing="7">
+          <TextBlock Text="SHA-256 指纹"
+                     FontSize="{StaticResource MeowSSH.FontSize.Caption}"
+                     Foreground="{DynamicResource MeowSSH.Brush.TerminalMuted}" />
+          <TextBlock x:Name="FingerprintText"
+                     FontFamily="{StaticResource MeowSSH.Font.Terminal}"
+                     FontSize="{StaticResource MeowSSH.FontSize.Body}"
+                     Foreground="{DynamicResource MeowSSH.Brush.TerminalText}"
+                     TextWrapping="Wrap" />
+          <TextBlock x:Name="AlgorithmText"
+                     FontFamily="{StaticResource MeowSSH.Font.Terminal}"
+                     FontSize="{StaticResource MeowSSH.FontSize.Caption}"
+                     Foreground="{DynamicResource MeowSSH.Brush.TerminalMuted}" />
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="ChangedKeyWarning"
+              Classes="warning-callout"
+              IsVisible="False"
+              Padding="13,10">
+        <StackPanel Spacing="5">
+          <TextBlock Text="主机密钥已变化，可能存在中间人攻击。"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource MeowSSH.Brush.Error}" />
+          <TextBlock x:Name="OldFingerprintText"
+                     Classes="secondary"
+                     FontFamily="{StaticResource MeowSSH.Font.Terminal}"
+                     FontSize="{StaticResource MeowSSH.FontSize.Caption}"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="请通过可信渠道核对指纹。永久信任后，MeowSSH 会在后续连接中验证完整公钥。"
+                 Classes="secondary"
+                 TextWrapping="Wrap" />
     </StackPanel>
+
+    <Border Grid.Row="2"
+            Padding="24,14"
+            Background="{DynamicResource MeowSSH.Brush.Surface}"
+            BorderBrush="{DynamicResource MeowSSH.Brush.Border}"
+            BorderThickness="0,1,0,0">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button x:Name="RejectButton" Content="取消连接" Click="Reject_Click" />
+        <Button x:Name="TrustOnceButton" Content="仅本次信任" Click="TrustOnce_Click" />
+        <Button x:Name="TrustAndStoreButton"
+                Classes="primary"
+                Content="永久信任"
+                Click="TrustAndStore_Click" />
+      </StackPanel>
+    </Border>
   </Grid>
 </Window>

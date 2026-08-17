@@ -1,0 +1,148 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MeowSSH.App.ViewModels"
+        x:Class="MeowSSH.App.Views.KnownHostManagerWindow"
+        x:DataType="vm:KnownHostManagerViewModel"
+        Width="980"
+        Height="620"
+        MinWidth="820"
+        MinHeight="500"
+        WindowStartupLocation="CenterOwner"
+        Title="已知主机 · MeowSSH">
+  <Grid RowDefinitions="64,1,56,1,*,1,48">
+    <Grid Grid.Row="0" Margin="22,0" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+      <StackPanel Spacing="2">
+        <TextBlock Text="已知主机" Classes="dialog-title" />
+        <TextBlock Text="核对并管理 SSH 主机密钥信任记录" Classes="secondary" FontSize="11.5" />
+      </StackPanel>
+      <Border Grid.Column="1"
+              Padding="9,4"
+              CornerRadius="4"
+              Background="{DynamicResource MeowSSH.Brush.SignalSoft}">
+        <TextBlock Text="KNOWN HOSTS"
+                   Foreground="{DynamicResource MeowSSH.Brush.Signal}"
+                   FontSize="10.5"
+                   FontWeight="SemiBold" />
+      </Border>
+    </Grid>
+    <Border Grid.Row="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
+
+    <Grid Grid.Row="2" Margin="18,0" ColumnDefinitions="360,*,Auto" ColumnSpacing="12">
+      <TextBox x:Name="KnownHostsSearchBox"
+               VerticalAlignment="Center"
+               PlaceholderText="搜索主机、算法或 SHA256 指纹"
+               Text="{Binding Query, Mode=TwoWay}" />
+      <TextBlock x:Name="KnownHostsCountText"
+                 Grid.Column="2"
+                 Text="{Binding ResultSummary}"
+                 Classes="secondary"
+                 VerticalAlignment="Center" />
+    </Grid>
+    <Border Grid.Row="3" Background="{DynamicResource MeowSSH.Brush.Border}" />
+
+    <Grid Grid.Row="4" RowDefinitions="34,*">
+      <Border Grid.Row="0" Background="{DynamicResource MeowSSH.Brush.Sidebar}">
+        <Grid Margin="18,0" ColumnDefinitions="210,144,*,128,128,118" ColumnSpacing="12">
+          <TextBlock Text="主机" Classes="section" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="算法" Classes="section" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="2" Text="SHA256 指纹" Classes="section" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="3" Text="首次信任" Classes="section" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="4" Text="最近验证" Classes="section" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="5" Text="操作" Classes="section"
+                     HorizontalAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+
+      <Grid Grid.Row="1">
+        <ListBox x:Name="KnownHostsList"
+                 ItemsSource="{Binding VisibleHosts}"
+                 SelectedItem="{Binding SelectedHost, Mode=TwoWay}"
+                 IsVisible="{Binding HasResults}"
+                 BorderThickness="0"
+                 Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:KnownHostListItemViewModel">
+              <Grid MinHeight="54"
+                    Margin="18,0"
+                    ColumnDefinitions="210,144,*,128,128,118"
+                    ColumnSpacing="12">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{Binding Endpoint}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="受信任的 SSH 主机密钥" Classes="muted" />
+                </StackPanel>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding KeyAlgorithm}"
+                           Classes="secondary"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2"
+                           Text="{Binding FingerprintSha256}"
+                           FontFamily="{StaticResource MeowSSH.Font.Terminal}"
+                           FontSize="11.5"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding FingerprintSha256}" />
+                <TextBlock Grid.Column="3"
+                           Text="{Binding FirstSeenText}"
+                           Classes="secondary"
+                           FontSize="11.5"
+                           VerticalAlignment="Center" />
+                <TextBlock Grid.Column="4"
+                           Text="{Binding LastSeenText}"
+                           Classes="secondary"
+                           FontSize="11.5"
+                           VerticalAlignment="Center" />
+                <StackPanel Grid.Column="5"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Spacing="6">
+                  <Button x:Name="CopyFingerprintButton"
+                          Classes="flat"
+                          Content="复制"
+                          ToolTip.Tip="仅复制 SHA256 指纹"
+                          Click="CopyFingerprint_Click" />
+                  <Button x:Name="DeleteKnownHostButton"
+                          Classes="flat"
+                          Content="删除"
+                          Foreground="{DynamicResource MeowSSH.Brush.Error}"
+                          ToolTip.Tip="删除信任记录"
+                          Click="DeleteKnownHost_Click" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel x:Name="EmptyStatePanel"
+                    IsVisible="{Binding IsEmpty}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="6">
+          <TextBlock Text="{Binding EmptyMessage}"
+                     FontSize="15"
+                     FontWeight="SemiBold"
+                     HorizontalAlignment="Center" />
+          <TextBlock Text="连接新的 SSH 主机并确认指纹后，记录会显示在这里。"
+                     Classes="muted"
+                     HorizontalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+    </Grid>
+
+    <Border Grid.Row="5" Background="{DynamicResource MeowSSH.Brush.Border}" />
+    <Grid Grid.Row="6" Margin="18,0" ColumnDefinitions="*,Auto">
+      <Grid VerticalAlignment="Center">
+        <TextBlock x:Name="StatusText"
+                   Text="{Binding StatusMessage}"
+                   Classes="secondary"
+                   IsVisible="{Binding HasStatusMessage}" />
+        <TextBlock x:Name="ErrorText"
+                   Text="{Binding ErrorMessage}"
+                   Foreground="{DynamicResource MeowSSH.Brush.Error}"
+                   IsVisible="{Binding HasError}" />
+      </Grid>
+      <Button Grid.Column="1" Content="完成" VerticalAlignment="Center" Click="Close_Click" />
+    </Grid>
+  </Grid>
+</Window>

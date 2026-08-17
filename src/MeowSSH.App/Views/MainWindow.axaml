@@ -8,273 +8,378 @@
         x:Class="MeowSSH.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         mc:Ignorable="d"
-        d:DesignWidth="1180"
-        d:DesignHeight="720"
-        Width="1180"
-        Height="720"
-        MinWidth="900"
-        MinHeight="580"
+        d:DesignWidth="1280"
+        d:DesignHeight="760"
+        Width="1280"
+        Height="760"
+        MinWidth="980"
+        MinHeight="620"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/Brand/meowssh-mark.png"
         Title="MeowSSH">
 
-  <Grid RowDefinitions="*,24" Background="{DynamicResource MeowSSH.Brush.Window}">
-    <Grid Grid.Row="0" ColumnDefinitions="252,1,*">
-      <!-- Session explorer: the only permanent management surface in v1. -->
-      <Border Grid.Column="0" Background="{DynamicResource MeowSSH.Brush.Sidebar}">
-        <Grid RowDefinitions="40,34,40,*,38">
-          <Grid Grid.Row="0" Margin="10,4,8,2" ColumnDefinitions="Auto,*,Auto">
-            <Path Grid.Column="0"
-                  Width="22" Height="22" Margin="1,0,9,0"
-                  Stretch="Uniform"
-                  Stroke="{DynamicResource MeowSSH.Brush.Accent}"
-                  StrokeThickness="1.6"
-                  Data="M 2,6 L 6,2 L 9,5 L 15,5 L 18,2 L 18,17 L 2,17 Z M 6,10 L 8,10 M 12,10 L 14,10 M 6,14 L 14,14" />
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
-              <TextBlock Text="MeowSSH" FontWeight="SemiBold" />
-              <TextBlock Text="会话与终端" Classes="muted" FontSize="10" />
+  <Grid RowDefinitions="48,*,28" Background="{DynamicResource MeowSSH.Brush.Window}">
+    <Grid x:Name="HeaderLayout" Grid.Row="0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="276" />
+        <ColumnDefinition Width="1" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <Border x:Name="HeaderSidebar" Grid.Column="0" Background="{DynamicResource MeowSSH.Brush.Sidebar}">
+        <Grid Margin="14,0,10,0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Image Width="25" Height="25" VerticalAlignment="Center" Source="/Assets/Brand/meowssh-mark.png" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
+            <TextBlock Text="MeowSSH" Classes="brand" />
+            <TextBlock Text="SSH WORKBENCH" Classes="caption" FontSize="9.5" LetterSpacing="0.8" />
+          </StackPanel>
+          <Button Grid.Column="2" Classes="flat icon" Command="{Binding NewProfileCommand}"
+                  ToolTip.Tip="新建会话  Ctrl+Shift+N">
+            <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.Add}" />
+          </Button>
+        </Grid>
+      </Border>
+      <Border Grid.Column="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
+
+      <Border Grid.Column="2" Background="{DynamicResource MeowSSH.Brush.Workbench}"
+              BorderBrush="{DynamicResource MeowSSH.Brush.Border}" BorderThickness="0,0,0,1">
+        <Grid Margin="10,0,12,0" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+          <Button x:Name="SidebarToggleButton" Grid.Column="0" Classes="flat icon"
+                  Click="ToggleSidebar_Click" ToolTip.Tip="显示/隐藏会话库  Ctrl+B">
+            <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.Terminal}" />
+          </Button>
+          <Button x:Name="CommandPaletteButton" Grid.Column="1" Classes="command-trigger"
+                  Width="390" HorizontalAlignment="Left" Click="OpenCommandPalette_Click"
+                  ToolTip.Tip="命令面板  Ctrl+K">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+              <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.Search}" />
+              <TextBlock Grid.Column="1" Text="搜索会话或运行命令" Classes="secondary" VerticalAlignment="Center" />
+              <Border Grid.Column="2" Classes="keycap">
+                <TextBlock Text="Ctrl K" Classes="caption" FontFamily="{StaticResource MeowSSH.Font.Terminal}" />
+              </Border>
+            </Grid>
+          </Button>
+          <Button Grid.Column="3" Classes="flat icon" Click="OpenSettings_Click" ToolTip.Tip="设置  Ctrl+,">
+            <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.Settings}" />
+          </Button>
+          <Button Grid.Column="4" Classes="primary" Command="{Binding NewProfileCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Classes="icon" Stroke="{DynamicResource MeowSSH.Brush.OnAccent}"
+                    Data="{StaticResource MeowSSH.Icon.Add}" />
+              <TextBlock Text="新建连接" Foreground="{DynamicResource MeowSSH.Brush.OnAccent}" />
             </StackPanel>
-            <Button Grid.Column="2"
-                    Classes="flat icon"
-                    Command="{Binding NewProfileCommand}"
-                    ToolTip.Tip="新建会话">
-              <Path Width="15" Height="15" Stretch="Uniform"
-                    Stroke="{DynamicResource MeowSSH.Brush.TextSecondary}"
-                    StrokeThickness="1.7" Data="M 8,2 L 8,14 M 2,8 L 14,8" />
+          </Button>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <Grid x:Name="BodyLayout" Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="276" />
+        <ColumnDefinition Width="1" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <Border x:Name="SidebarPanel" Grid.Column="0" Background="{DynamicResource MeowSSH.Brush.Sidebar}">
+        <Grid RowDefinitions="52,38,*,44">
+          <Grid Grid.Row="0" Margin="10,9,10,7" ColumnDefinitions="*,32" ColumnSpacing="6">
+            <TextBox x:Name="QuickConnectBox" Grid.Column="0" Text="{Binding QuickConnectText}"
+                     KeyDown="QuickConnectBox_KeyDown" PlaceholderText="快速连接  user@host:22" />
+            <Button Grid.Column="1" Classes="flat icon" Command="{Binding QuickConnectCommand}" ToolTip.Tip="快速连接">
+              <Path Classes="icon signal" Data="M 2,8 L 14,8 M 10,4 L 14,8 L 10,12" />
             </Button>
           </Grid>
 
-          <TextBox Grid.Row="1"
-                   Margin="8,1"
-                   Height="30"
-                   Text="{Binding SearchText}"
-                   PlaceholderText="搜索会话" />
-
-          <Grid Grid.Row="2" Margin="8,5,8,5" ColumnDefinitions="*,30" ColumnSpacing="4">
-            <TextBox x:Name="QuickConnectBox"
-                     Grid.Column="0"
-                     Height="30"
-                     Text="{Binding QuickConnectText}"
-                     KeyDown="QuickConnectBox_KeyDown"
-                     PlaceholderText="user@host:22" />
-            <Button Grid.Column="1"
-                    Classes="flat icon"
-                    Command="{Binding QuickConnectCommand}"
-                    ToolTip.Tip="快速连接">
-              <Path Width="15" Height="15" Stretch="Uniform"
-                    Stroke="{DynamicResource MeowSSH.Brush.TextSecondary}"
-                    StrokeThickness="1.7" Data="M 2,8 L 14,8 M 10,4 L 14,8 L 10,12" />
-            </Button>
+          <Grid Grid.Row="1" Margin="8,1,8,5" ColumnDefinitions="*,*,*" ColumnSpacing="3">
+            <ToggleButton x:Name="AllProfilesFilter" Grid.Column="0" Classes="profile-filter"
+                          IsChecked="True" Click="ProfileFilter_Click">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="全部" /><TextBlock Text="{Binding TotalProfileCount}" Classes="caption" />
+              </StackPanel>
+            </ToggleButton>
+            <ToggleButton x:Name="FavoriteProfilesFilter" Grid.Column="1" Classes="profile-filter"
+                          Click="ProfileFilter_Click">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="收藏" /><TextBlock Text="{Binding FavoriteProfileCount}" Classes="caption" />
+              </StackPanel>
+            </ToggleButton>
+            <ToggleButton x:Name="RecentProfilesFilter" Grid.Column="2" Classes="profile-filter"
+                          Click="ProfileFilter_Click">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="最近" /><TextBlock Text="{Binding RecentProfileCount}" Classes="caption" />
+              </StackPanel>
+            </ToggleButton>
           </Grid>
 
-          <Grid Grid.Row="3" RowDefinitions="24,*">
-            <TextBlock Grid.Row="0" Margin="12,5,8,2" Text="会话" Classes="section" />
-            <ListBox x:Name="ProfilesListBox"
-                     Grid.Row="1"
-                     Classes="session-list"
-                     ItemsSource="{Binding VisibleProfiles}"
-                     SelectedItem="{Binding SelectedProfile}"
-                     KeyDown="ProfilesListBox_KeyDown"
-                     Margin="5,0,5,8"
+          <Grid Grid.Row="2" RowDefinitions="38,*">
+            <Grid Grid.Row="0" Margin="10,3,10,5" ColumnDefinitions="Auto,*">
+              <TextBlock Text="会话库" Classes="section" VerticalAlignment="Center" />
+              <TextBox x:Name="SessionSearchBox" Grid.Column="1" Margin="14,0,0,0" Height="30" MinHeight="30"
+                       Text="{Binding SearchText}" PlaceholderText="筛选名称、主机、标签" />
+            </Grid>
+
+            <ListBox x:Name="ProfilesListBox" Grid.Row="1" Classes="session-list"
+                     ItemsSource="{Binding VisibleProfiles}" SelectedItem="{Binding SelectedProfile}"
+                     KeyDown="ProfilesListBox_KeyDown" Margin="6,0,6,8"
                      ScrollViewer.VerticalScrollBarVisibility="Auto"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ListBox.ItemTemplate>
-                  <DataTemplate x:DataType="models:ConnectionProfile" x:CompileBindings="False">
-                    <Grid Classes="profile-row" ColumnDefinitions="*,28,28">
-                      <Border Grid.Column="0"
-                              Height="38"
-                              Padding="8,3"
-                              Background="Transparent"
-                              DoubleTapped="ProfileRow_DoubleTapped"
-                              ToolTip.Tip="双击或按 Enter 连接">
-                        <Grid ColumnDefinitions="Auto,*">
-                          <Ellipse Grid.Column="0" Width="7" Height="7" Margin="2,0,9,0"
-                                   Stroke="{DynamicResource MeowSSH.Brush.TextMuted}" StrokeThickness="1"
-                                   VerticalAlignment="Center" />
-                          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
-                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                            <StackPanel Orientation="Horizontal" Spacing="0">
-                              <TextBlock Text="{Binding Username}" Classes="muted" FontSize="10" />
-                              <TextBlock Text="@" Classes="muted" FontSize="10" />
-                              <TextBlock Text="{Binding Host}" Classes="muted" FontSize="10" TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:ConnectionProfile" x:CompileBindings="False">
+                  <Grid Classes="profile-row" Height="50" ColumnDefinitions="36,*,28,28">
+                    <Grid.ContextFlyout>
+                      <MenuFlyout>
+                        <MenuItem Header="连接" Click="ProfileConnectMenu_Click" />
+                        <MenuItem Header="编辑…" Click="ProfileEditMenu_Click" />
+                        <MenuItem Header="复制会话" Click="ProfileDuplicateMenu_Click" />
+                        <MenuItem Header="收藏 / 取消收藏" Click="ProfileFavoriteMenu_Click" />
+                        <Separator /><MenuItem Header="复制 SSH 地址" Click="ProfileCopyAddressMenu_Click" />
+                        <Separator /><MenuItem Header="删除" Click="ProfileDeleteMenu_Click" />
+                      </MenuFlyout>
+                    </Grid.ContextFlyout>
+
+                    <Border Grid.Column="0" Width="28" Height="28" Margin="4,0" VerticalAlignment="Center"
+                            Background="{DynamicResource MeowSSH.Brush.SurfaceRaised}"
+                            BorderBrush="{DynamicResource MeowSSH.Brush.Border}" BorderThickness="1" CornerRadius="4">
+                      <Path Classes="icon" Width="14" Height="14" HorizontalAlignment="Center"
+                            VerticalAlignment="Center" Data="{StaticResource MeowSSH.Icon.Terminal}" />
+                    </Border>
+                    <Border Grid.Column="1" Background="Transparent" Padding="3" DoubleTapped="ProfileRow_DoubleTapped"
+                            ToolTip.Tip="双击或按 Enter 连接">
+                      <StackPanel VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                          <StackPanel Orientation="Horizontal" Spacing="0">
+                            <TextBlock Text="{Binding Username}" Classes="caption" />
+                            <TextBlock Text="@" Classes="caption" />
+                            <TextBlock Text="{Binding Host}" Classes="caption" TextTrimming="CharacterEllipsis" />
                           </StackPanel>
+                          <TextBlock Grid.Column="1" Text="{Binding LastConnectedAtUtc, StringFormat='{}{0:MM-dd HH:mm}'}"
+                                     Classes="caption" />
                         </Grid>
-                      </Border>
-                      <Button Grid.Column="1"
-                              Width="28" Height="28" MinWidth="28" MinHeight="28"
-                              Classes="flat row-action"
-                              Command="{Binding $parent[Window].DataContext.EditProfileCommand}"
-                              CommandParameter="{Binding}"
-                              ToolTip.Tip="编辑会话">
+                      </StackPanel>
+                    </Border>
+                    <Button Grid.Column="2" Width="28" Height="28" MinWidth="28" MinHeight="28"
+                            Classes="flat favorite-action"
+                            Command="{Binding $parent[Window].DataContext.ToggleFavoriteProfileCommand}"
+                            CommandParameter="{Binding}" ToolTip.Tip="收藏 / 取消收藏">
+                      <Grid>
                         <Path Width="14" Height="14" Stretch="Uniform"
-                              Stroke="{DynamicResource MeowSSH.Brush.TextMuted}"
-                              StrokeThickness="1.5"
-                              Data="M 3,12 L 4,8 L 10,2 L 14,6 L 8,12 Z M 9,3 L 13,7" />
-                      </Button>
-                      <Button Grid.Column="2"
-                              Width="28" Height="28" MinWidth="28" MinHeight="28"
-                              Classes="flat row-action"
-                              Command="{Binding $parent[Window].DataContext.DeleteProfileCommand}"
-                              CommandParameter="{Binding}"
-                              ToolTip.Tip="删除会话">
-                        <Path Width="13" Height="13" Stretch="Uniform"
-                              Stroke="{DynamicResource MeowSSH.Brush.TextMuted}"
-                              StrokeThickness="1.5"
-                              Data="M 3,4 L 13,4 M 6,4 L 6,2 L 10,2 L 10,4 M 5,6 L 5.5,14 L 10.5,14 L 11,6 M 8,6 L 8,12" />
-                      </Button>
-                    </Grid>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
+                              Stroke="{DynamicResource MeowSSH.Brush.TextMuted}" StrokeThickness="1.4"
+                              Data="{StaticResource MeowSSH.Icon.Star}" IsVisible="{Binding !IsFavorite}" />
+                        <Path Width="14" Height="14" Stretch="Uniform"
+                              Stroke="{DynamicResource MeowSSH.Brush.AccentText}"
+                              Fill="{DynamicResource MeowSSH.Brush.AccentText}" StrokeThickness="1.2"
+                              Data="{StaticResource MeowSSH.Icon.Star}" IsVisible="{Binding IsFavorite}" />
+                      </Grid>
+                    </Button>
+                    <Button Grid.Column="3" Width="28" Height="28" MinWidth="28" MinHeight="28"
+                            Classes="flat row-action" ToolTip.Tip="更多操作">
+                      <Path Classes="icon" Width="14" Height="14" Data="{StaticResource MeowSSH.Icon.More}" />
+                      <Button.Flyout>
+                        <MenuFlyout>
+                          <MenuItem Header="连接" Click="ProfileConnectMenu_Click" />
+                          <MenuItem Header="编辑…" Click="ProfileEditMenu_Click" />
+                          <MenuItem Header="复制会话" Click="ProfileDuplicateMenu_Click" />
+                          <MenuItem Header="收藏 / 取消收藏" Click="ProfileFavoriteMenu_Click" />
+                          <Separator /><MenuItem Header="复制 SSH 地址" Click="ProfileCopyAddressMenu_Click" />
+                          <Separator /><MenuItem Header="删除" Click="ProfileDeleteMenu_Click" />
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
           </Grid>
 
-          <Grid Grid.Row="4" Margin="8,4" ColumnDefinitions="Auto,*" ColumnSpacing="7">
-            <TextBlock Grid.Column="0" Text="主题" Classes="muted" FontSize="11" VerticalAlignment="Center" />
-            <ComboBox x:Name="ThemeBox" Grid.Column="1" Height="30" HorizontalAlignment="Stretch" SelectedIndex="0"
-                      SelectionChanged="ThemeBox_SelectionChanged">
-              <ComboBoxItem Content="跟随系统" />
-              <ComboBoxItem Content="白天" />
-              <ComboBoxItem Content="夜晚" />
-            </ComboBox>
-          </Grid>
+          <Border Grid.Row="3" BorderBrush="{DynamicResource MeowSSH.Brush.Border}" BorderThickness="0,1,0,0">
+            <Grid Margin="8,0" ColumnDefinitions="*,32,32" ColumnSpacing="4">
+              <TextBlock Text="{Binding TotalProfileCount, StringFormat='{}{0} 个已保存会话'}"
+                         Classes="caption" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="flat icon" Click="ImportProfiles_Click" ToolTip.Tip="导入 MeowSSH 会话包">
+                <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.Import}" />
+              </Button>
+              <Button Grid.Column="2" Classes="flat icon" Click="ExportProfiles_Click" ToolTip.Tip="导出无凭据会话包">
+                <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.Export}" />
+              </Button>
+            </Grid>
+          </Border>
         </Grid>
       </Border>
 
       <Border Grid.Column="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
 
-      <!-- Terminal workbench. No decorative toolbar or simulated connection data. -->
-      <Grid Grid.Column="2" RowDefinitions="34,*" Background="{DynamicResource MeowSSH.Brush.Surface}">
-        <Grid Grid.Row="0" ColumnDefinitions="*,34,34"
-              Background="{DynamicResource MeowSSH.Brush.Surface}"
-              RowDefinitions="*">
-          <ListBox Grid.Column="0"
-                   Classes="tab-strip"
-                   ItemsSource="{Binding Tabs}"
-                   SelectedItem="{Binding SelectedTab}"
-                   ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                   ScrollViewer.VerticalScrollBarVisibility="Disabled">
-            <ListBox.ItemsPanel>
-              <ItemsPanelTemplate>
-                <StackPanel Orientation="Horizontal" />
-              </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:TerminalTabViewModel" x:CompileBindings="False">
-                <Grid ColumnDefinitions="*,24" Height="32">
-                  <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-                    <Ellipse Width="6" Height="6"
-                             Fill="{DynamicResource MeowSSH.Brush.Success}"
-                             IsVisible="{Binding IsConnected}" />
-                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                  </StackPanel>
-                  <Button Grid.Column="1" Width="24" Height="24" MinWidth="24" MinHeight="24"
-                          Padding="5" Classes="flat"
-                          Command="{Binding $parent[Window].DataContext.CloseTabCommand}"
-                          CommandParameter="{Binding}"
-                          ToolTip.Tip="关闭标签">
-                    <Path Width="11" Height="11" Stretch="Uniform"
-                          Stroke="{DynamicResource MeowSSH.Brush.TextMuted}"
-                          StrokeThickness="1.6" Data="M 2,2 L 10,10 M 10,2 L 2,10" />
-                  </Button>
-                </Grid>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-
-          <Button Grid.Column="1" Classes="flat icon"
-                  Command="{Binding DisconnectTabCommand}"
-                  CommandParameter="{Binding SelectedTab}"
-                  IsVisible="{Binding IsSelectedTabConnected}"
-                  ToolTip.Tip="断开当前会话">
-            <Path Width="14" Height="14" Stretch="Uniform"
-                  Stroke="{DynamicResource MeowSSH.Brush.TextSecondary}"
-                  StrokeThickness="1.6" Data="M 4,3 L 12,3 L 12,13 L 4,13 M 8,8 L 1,8 M 4,5 L 1,8 L 4,11" />
-          </Button>
-          <Button Grid.Column="1" Classes="flat icon"
-                  Command="{Binding ReconnectTabCommand}"
-                  CommandParameter="{Binding SelectedTab}"
-                  IsVisible="{Binding CanReconnectSelectedTab}"
-                  ToolTip.Tip="重新连接">
-            <Path Width="14" Height="14" Stretch="Uniform"
-                  Stroke="{DynamicResource MeowSSH.Brush.TextSecondary}"
-                  StrokeThickness="1.6" Data="M 12,5 L 12,1 L 8,1 M 12,1 C 9,-1 4,0 2,4 C 0,8 2,13 7,14 C 10,14 13,12 14,9" />
-          </Button>
-          <Button Grid.Column="2" Classes="flat icon" Command="{Binding NewProfileCommand}" ToolTip.Tip="新建会话">
-            <Path Width="14" Height="14" Stretch="Uniform"
-                  Stroke="{DynamicResource MeowSSH.Brush.TextSecondary}"
-                  StrokeThickness="1.6" Data="M 7,1 L 7,13 M 1,7 L 13,7" />
-          </Button>
-          <Border Grid.ColumnSpan="3" VerticalAlignment="Bottom" Height="1"
-                  Background="{DynamicResource MeowSSH.Brush.Border}" />
-        </Grid>
-
-        <ContentControl Grid.Row="1" Content="{Binding SelectedTab}" IsVisible="{Binding HasTabs}">
-          <ContentControl.ContentTemplate>
-            <DataTemplate x:DataType="vm:TerminalTabViewModel" x:CompileBindings="False">
-              <Grid Background="{DynamicResource MeowSSH.Brush.Terminal}" ClipToBounds="True">
-                <Grid IsVisible="{Binding $parent[Window].DataContext.ShowTerminalArtwork}">
-                  <Image HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                         Stretch="UniformToFill" Opacity="0.032" IsHitTestVisible="False"
-                         Source="/Assets/Artwork/watermark-day.png"
-                         IsVisible="{Binding $parent[Window].DataContext.IsLightTheme}" />
-                  <Image Width="400" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                         Stretch="Uniform" Opacity="0.065" IsHitTestVisible="False"
-                         Source="/Assets/Artwork/watermark-night.png"
-                         IsVisible="{Binding $parent[Window].DataContext.IsDarkTheme}" />
-                </Grid>
-                <controls:TerminalView Buffer="{Binding Buffer}"
-                                       Session="{Binding Session}"
-                                       TerminalFontFamily="{StaticResource MeowSSH.Font.Terminal}"
-                                       TerminalFontSize="13.5"
-                                       TerminalPadding="8"
-                                       TerminalBackground="Transparent"
-                                       TerminalForeground="{DynamicResource MeowSSH.Brush.TerminalText}"
-                                       SelectionBrush="{DynamicResource MeowSSH.Brush.TerminalSelection}"
-                                       CursorBrush="{DynamicResource MeowSSH.Brush.TerminalCursor}" />
-              </Grid>
-            </DataTemplate>
-          </ContentControl.ContentTemplate>
-        </ContentControl>
-
-        <Grid Grid.Row="1" IsVisible="{Binding !HasTabs}"
-              Background="{DynamicResource MeowSSH.Brush.Surface}" ClipToBounds="True">
-          <!-- One illustration only in the empty workspace; the adult character has no eyewear. -->
-          <Grid IsVisible="{Binding ShowAppArtwork}">
-            <Image HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                   Stretch="UniformToFill" Opacity="{Binding AppArtworkOpacity}" IsHitTestVisible="False"
-                   Source="/Assets/Artwork/app-day.png" IsVisible="{Binding IsLightTheme}" />
-            <Image HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                   Stretch="UniformToFill" Opacity="{Binding AppArtworkOpacity}" IsHitTestVisible="False"
-                   Source="/Assets/Artwork/app-night.png" IsVisible="{Binding IsDarkTheme}" />
+      <Grid Grid.Column="2" Background="{DynamicResource MeowSSH.Brush.Workbench}">
+        <Grid RowDefinitions="40,*" IsVisible="{Binding HasTabs}">
+          <Grid Grid.Row="0" ColumnDefinitions="*,40,40,40" Background="{DynamicResource MeowSSH.Brush.Workbench}">
+            <ListBox Grid.Column="0" Classes="tab-strip" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+              <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:TerminalTabViewModel" x:CompileBindings="False">
+                  <Grid ColumnDefinitions="Auto,*,24" Height="36" ColumnSpacing="7">
+                    <Ellipse Width="6" Height="6" VerticalAlignment="Center"
+                             Fill="{DynamicResource MeowSSH.Brush.Success}" IsVisible="{Binding IsConnected}" />
+                    <Ellipse Width="6" Height="6" VerticalAlignment="Center"
+                             Fill="{DynamicResource MeowSSH.Brush.Warning}" IsVisible="{Binding CanReconnect}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Width="24" Height="24" MinWidth="24" MinHeight="24" Padding="6"
+                            Classes="flat tab-close" Command="{Binding $parent[Window].DataContext.CloseTabCommand}"
+                            CommandParameter="{Binding}" ToolTip.Tip="关闭标签">
+                      <Path Classes="icon" Width="11" Height="11" Data="{StaticResource MeowSSH.Icon.Close}" />
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Button Grid.Column="1" Classes="flat icon" Command="{Binding DisconnectTabCommand}"
+                    CommandParameter="{Binding SelectedTab}" IsVisible="{Binding IsSelectedTabConnected}" ToolTip.Tip="断开当前会话">
+              <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.Disconnect}" />
+            </Button>
+            <Button Grid.Column="1" Classes="flat icon" Command="{Binding ReconnectTabCommand}"
+                    CommandParameter="{Binding SelectedTab}" IsVisible="{Binding CanReconnectSelectedTab}" ToolTip.Tip="重新连接">
+              <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.Reconnect}" />
+            </Button>
+            <Button Grid.Column="2" Classes="flat icon" Click="OpenCommandPalette_Click" ToolTip.Tip="会话操作">
+              <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.More}" />
+            </Button>
+            <Button Grid.Column="3" Classes="flat icon" Command="{Binding NewProfileCommand}" ToolTip.Tip="新建会话">
+              <Path Classes="icon" Data="{StaticResource MeowSSH.Icon.Add}" />
+            </Button>
+            <Border Grid.ColumnSpan="4" VerticalAlignment="Bottom" Height="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
           </Grid>
 
-          <StackPanel Width="390" Margin="70,0,0,10"
-                      HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="12">
-            <TextBlock FontFamily="{StaticResource MeowSSH.Font.Terminal}"
-                       Foreground="{DynamicResource MeowSSH.Brush.Accent}"
-                       FontSize="12" Text="/\_/\   MeowSSH &gt;_" />
-            <TextBlock Text="打开 SSH 会话" FontSize="19" FontWeight="SemiBold" />
-            <TextBlock Text="从左侧选择已保存的会话，或使用快速连接输入 user@host。"
-                       Classes="secondary" TextWrapping="Wrap" />
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button Classes="primary" Content="创建会话" Command="{Binding NewProfileCommand}" />
-              <Button Classes="link" Content="快速连接…" Click="FocusQuickConnect_Click" />
-            </StackPanel>
-            <TextBlock Text="Ctrl+Shift+N  新建会话    Ctrl+Shift+W  关闭标签"
-                       Classes="muted" FontFamily="{StaticResource MeowSSH.Font.Terminal}" FontSize="10" />
-          </StackPanel>
+          <ContentControl Grid.Row="1" Content="{Binding SelectedTab}">
+            <ContentControl.ContentTemplate>
+              <DataTemplate x:DataType="vm:TerminalTabViewModel" x:CompileBindings="False">
+                <Grid Background="{DynamicResource MeowSSH.Brush.Terminal}" ClipToBounds="True">
+                  <Grid IsVisible="{Binding $parent[Window].DataContext.ShowTerminalArtwork}">
+                    <Image HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Stretch="UniformToFill"
+                           Opacity="{Binding $parent[Window].DataContext.TerminalArtworkOpacity}"
+                           IsHitTestVisible="False" Source="/Assets/Artwork/watermark-day.png"
+                           IsVisible="{Binding $parent[Window].DataContext.IsLightTheme}" />
+                    <Image Width="440" HorizontalAlignment="Right" VerticalAlignment="Bottom" Stretch="Uniform"
+                           Opacity="{Binding $parent[Window].DataContext.TerminalArtworkOpacity}" IsHitTestVisible="False"
+                           Source="/Assets/Artwork/watermark-night.png"
+                           IsVisible="{Binding $parent[Window].DataContext.IsDarkTheme}" />
+                  </Grid>
+                   <controls:TerminalView Buffer="{Binding Buffer}" Session="{Binding Session}"
+                                          SearchMatches="{Binding SearchMatches}"
+                                          ActiveSearchMatch="{Binding ActiveSearchMatch}"
+                                          TerminalFontFamily="{Binding $parent[Window].DataContext.TerminalFontFamily}"
+                                         TerminalFontSize="{Binding $parent[Window].DataContext.TerminalFontSize}"
+                                         TerminalPadding="12,10" TerminalBackground="Transparent"
+                                         TerminalForeground="{DynamicResource MeowSSH.Brush.TerminalText}"
+                                         SelectionBrush="{DynamicResource MeowSSH.Brush.TerminalSelection}"
+                                         CursorBrush="{DynamicResource MeowSSH.Brush.TerminalCursor}" />
+                </Grid>
+              </DataTemplate>
+            </ContentControl.ContentTemplate>
+          </ContentControl>
         </Grid>
+
+        <Grid IsVisible="{Binding !HasTabs}" ColumnDefinitions="48*,52*"
+              Background="{DynamicResource MeowSSH.Brush.Workbench}">
+          <Grid Grid.Column="0" Margin="44,36,30,36">
+            <StackPanel Width="360" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="18">
+              <StackPanel Spacing="7">
+                <TextBlock Text="SSH 工作台" Classes="section" Foreground="{DynamicResource MeowSSH.Brush.AccentText}" />
+                <TextBlock Text="开始一个远程会话" Classes="hero" />
+                <TextBlock Text="从会话库继续工作，或快速连接一台新主机。命令、设置和会话操作都可以从 Ctrl+K 打开。"
+                           Classes="secondary" TextWrapping="Wrap" MaxWidth="360" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="primary" Content="新建连接" Command="{Binding NewProfileCommand}" />
+                <Button Content="快速连接" Click="FocusQuickConnect_Click" />
+                <Button Content="导入会话" Click="ImportProfiles_Click" />
+              </StackPanel>
+              <Border Height="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
+              <StackPanel Spacing="9">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="最近连接" Classes="section" />
+                  <TextBlock Grid.Column="1" Text="保持上下文，不自动连接" Classes="caption" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding RecentProfiles}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:ConnectionProfile" x:CompileBindings="False">
+                      <Button Classes="recent-session" Height="38"
+                              Command="{Binding $parent[Window].DataContext.ConnectProfileCommand}" CommandParameter="{Binding}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+                          <Path Classes="icon signal" Width="14" Height="14" Data="{StaticResource MeowSSH.Icon.Terminal}" />
+                          <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="2" Text="{Binding Host}" Classes="caption" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <TextBlock Text="Ctrl+Shift+N  新建    Ctrl+K  命令面板    Ctrl+B  侧栏"
+                         Classes="caption" FontFamily="{StaticResource MeowSSH.Font.Terminal}" />
+            </StackPanel>
+          </Grid>
+
+          <Border Grid.Column="1" BorderBrush="{DynamicResource MeowSSH.Brush.Border}" BorderThickness="1,0,0,0"
+                  ClipToBounds="True" IsVisible="{Binding ShowAppArtwork}">
+            <Grid>
+              <Image Stretch="UniformToFill" Opacity="{Binding AppArtworkOpacity}" IsHitTestVisible="False"
+                     Source="/Assets/Artwork/app-day.png" IsVisible="{Binding IsLightTheme}" />
+              <Image Stretch="UniformToFill" Opacity="{Binding AppArtworkOpacity}" IsHitTestVisible="False"
+                     Source="/Assets/Artwork/app-night.png" IsVisible="{Binding IsDarkTheme}" />
+              <Border Background="{DynamicResource MeowSSH.Brush.Overlay}" Opacity="0.12" />
+              <Border Margin="18" Padding="8,5" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                      Background="{DynamicResource MeowSSH.Brush.Overlay}" CornerRadius="4">
+                <TextBlock Text="MEOWSSH / DAY + NIGHT" Classes="caption"
+                           FontFamily="{StaticResource MeowSSH.Font.Terminal}" />
+              </Border>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <Border x:Name="TerminalSearchPanel" Classes="terminal-search"
+                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,48,14,0"
+                IsVisible="{Binding SelectedTab.IsSearchOpen, FallbackValue=False, TargetNullValue=False}">
+          <Grid ColumnDefinitions="220,Auto,Auto,32,32,32" ColumnSpacing="5">
+            <TextBox x:Name="TerminalSearchBox" Grid.Column="0" Height="30" MinHeight="30"
+                     Text="{Binding SelectedTab.SearchQuery}" PlaceholderText="在终端历史中搜索"
+                     KeyDown="TerminalSearchBox_KeyDown" />
+            <ToggleButton Grid.Column="1" Classes="search-case-toggle" Height="30" MinHeight="30"
+                          IsChecked="{Binding SelectedTab.SearchCaseSensitive}"
+                          ToolTip.Tip="区分大小写">
+              <TextBlock Text="Aa" FontFamily="{StaticResource MeowSSH.Font.Terminal}" FontWeight="SemiBold" />
+            </ToggleButton>
+            <TextBlock Grid.Column="2" Text="{Binding SelectedTab.SearchSummary}" Classes="caption"
+                       MinWidth="58" VerticalAlignment="Center" TextAlignment="Center" />
+            <Button Grid.Column="3" Classes="flat icon" Width="30" Height="30" MinWidth="30" MinHeight="30"
+                    Command="{Binding SelectedTab.PreviousSearchMatchCommand}" ToolTip.Tip="上一个  Shift+Enter">
+              <Path Classes="icon" Width="13" Height="13" Data="{StaticResource MeowSSH.Icon.Chevron}"
+                    RenderTransformOrigin="50%,50%" RenderTransform="rotate(180deg)" />
+            </Button>
+            <Button Grid.Column="4" Classes="flat icon" Width="30" Height="30" MinWidth="30" MinHeight="30"
+                    Command="{Binding SelectedTab.NextSearchMatchCommand}" ToolTip.Tip="下一个  Enter">
+              <Path Classes="icon" Width="13" Height="13" Data="{StaticResource MeowSSH.Icon.Chevron}" />
+            </Button>
+            <Button Grid.Column="5" Classes="flat icon" Width="30" Height="30" MinWidth="30" MinHeight="30"
+                    Command="{Binding SelectedTab.CloseSearchCommand}" ToolTip.Tip="关闭  Esc">
+              <Path Classes="icon" Width="11" Height="11" Data="{StaticResource MeowSSH.Icon.Close}" />
+            </Button>
+          </Grid>
+        </Border>
       </Grid>
     </Grid>
 
-    <Border Grid.Row="1" Background="{DynamicResource MeowSSH.Brush.Sidebar}"
+    <Border Grid.Row="2" Background="{DynamicResource MeowSSH.Brush.Sidebar}"
             BorderBrush="{DynamicResource MeowSSH.Brush.Border}" BorderThickness="0,1,0,0">
-      <Grid Margin="8,0" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-        <TextBlock Grid.Column="0" Text="{Binding StatusText}" Classes="secondary" FontSize="10" />
-        <TextBlock Grid.Column="1"
-                   Text="{Binding SelectedTab.Profile.EncodingName, FallbackValue=UTF-8}"
-                   Classes="muted" FontSize="10" />
+      <Grid Margin="10,0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{DynamicResource MeowSSH.Brush.Signal}" />
+        <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="status"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+          <TextBlock Text="{Binding SelectedTab.Profile.TerminalType, FallbackValue=xterm-256color}" Classes="caption" />
+          <TextBlock Text="·" Classes="caption" />
+          <TextBlock Text="{Binding SelectedTab.Profile.EncodingName, FallbackValue=UTF-8}" Classes="caption" />
+        </StackPanel>
       </Grid>
     </Border>
   </Grid>

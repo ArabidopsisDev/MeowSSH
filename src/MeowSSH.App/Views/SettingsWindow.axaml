@@ -1,0 +1,127 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MeowSSH.App.Views.SettingsWindow"
+        Width="820"
+        Height="610"
+        MinWidth="760"
+        MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        Title="MeowSSH 设置">
+  <Grid RowDefinitions="64,1,*,1,58">
+    <Grid Grid.Row="0" Margin="22,0" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+      <StackPanel Spacing="2">
+        <TextBlock Text="设置" FontSize="19" FontWeight="SemiBold" />
+        <TextBlock Text="外观、终端与会话行为" Classes="secondary" FontSize="11.5" />
+      </StackPanel>
+      <TextBlock Grid.Column="1" Text="MeowSSH" Classes="accent-label"
+                 FontWeight="SemiBold" VerticalAlignment="Center" />
+    </Grid>
+    <Border Grid.Row="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
+
+    <Grid Grid.Row="2" ColumnDefinitions="164,1,*">
+      <Border Grid.Column="0" Background="{DynamicResource MeowSSH.Brush.Sidebar}">
+        <ListBox x:Name="SettingsNavigation" Classes="settings-nav" Margin="8,14" SelectedIndex="0"
+                 SelectionChanged="SettingsNavigation_SelectionChanged">
+          <ListBoxItem Content="外观" />
+          <ListBoxItem Content="终端" />
+          <ListBoxItem Content="行为" />
+        </ListBox>
+      </Border>
+      <Border Grid.Column="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
+
+      <ScrollViewer Grid.Column="2" Padding="28,24" VerticalScrollBarVisibility="Auto">
+        <Grid>
+          <StackPanel x:Name="AppearancePanel" Spacing="18">
+            <StackPanel Spacing="4">
+              <TextBlock Text="外观" FontSize="17" FontWeight="SemiBold" />
+              <TextBlock Text="控制应用主题与品牌插画的呈现方式。" Classes="secondary" FontSize="11.5" />
+            </StackPanel>
+            <Border Classes="settings-section">
+              <Grid RowDefinitions="Auto,1,Auto,1,Auto" Margin="16">
+                <Grid Grid.Row="0" ColumnDefinitions="*,220" Margin="0,0,0,12">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="主题" FontWeight="SemiBold" />
+                    <TextBlock Text="跟随系统，或固定为白天/夜晚。" Classes="muted" FontSize="11.5" />
+                  </StackPanel>
+                  <ComboBox x:Name="ThemeCombo" Grid.Column="1" SelectedIndex="0">
+                    <ComboBoxItem Content="跟随系统" />
+                    <ComboBoxItem Content="白天" />
+                    <ComboBoxItem Content="夜晚" />
+                  </ComboBox>
+                </Grid>
+                <Border Grid.Row="1" Background="{DynamicResource MeowSSH.Brush.Border}" />
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,12">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="欢迎页插画" FontWeight="SemiBold" />
+                    <TextBlock Text="仅在没有打开会话时显示。" Classes="muted" FontSize="11.5" />
+                  </StackPanel>
+                  <CheckBox x:Name="ShowAppArtworkCheck" Grid.Column="1" VerticalAlignment="Center" />
+                </Grid>
+                <Border Grid.Row="3" Background="{DynamicResource MeowSSH.Brush.Border}" />
+                <Grid Grid.Row="4" ColumnDefinitions="*,220" Margin="0,12,0,0">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="欢迎页插画强度" FontWeight="SemiBold" />
+                    <TextBlock Text="右侧独立插画区建议保持在 45%–75%。" Classes="muted" FontSize="11.5" />
+                  </StackPanel>
+                  <Slider x:Name="AppArtworkOpacitySlider" Grid.Column="1"
+                          Minimum="0.25" Maximum="0.85" TickFrequency="0.01" />
+                </Grid>
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <StackPanel x:Name="TerminalPanel" IsVisible="False" Spacing="18">
+            <StackPanel Spacing="4">
+              <TextBlock Text="终端" FontSize="17" FontWeight="SemiBold" />
+              <TextBlock Text="设置新终端标签的字体、历史与水印。" Classes="secondary" FontSize="11.5" />
+            </StackPanel>
+            <Border Classes="settings-section">
+              <Grid ColumnDefinitions="*,220" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="16" Margin="16">
+                <TextBlock Grid.Row="0" Text="字体族" VerticalAlignment="Center" />
+                <TextBox x:Name="TerminalFontBox" Grid.Row="0" Grid.Column="1" />
+                <TextBlock Grid.Row="1" Text="字号" VerticalAlignment="Center" />
+                <NumericUpDown x:Name="TerminalFontSizeBox" Grid.Row="1" Grid.Column="1"
+                               Minimum="10" Maximum="24" Increment="0.5" FormatString="0.0" />
+                <TextBlock Grid.Row="2" Text="历史行数" VerticalAlignment="Center" />
+                <NumericUpDown x:Name="ScrollbackLinesBox" Grid.Row="2" Grid.Column="1"
+                               Minimum="500" Maximum="100000" Increment="500" FormatString="0" />
+                <StackPanel Grid.Row="3" Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="终端人物水印" />
+                  <TextBlock Text="保持极淡，避免干扰命令输出。" Classes="muted" FontSize="11.5" />
+                </StackPanel>
+                <StackPanel Grid.Row="3" Grid.Column="1" Spacing="8">
+                  <CheckBox x:Name="ShowTerminalArtworkCheck" Content="显示水印" />
+                  <Slider x:Name="TerminalArtworkOpacitySlider"
+                          Minimum="0.015" Maximum="0.08" TickFrequency="0.005" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <StackPanel x:Name="BehaviorPanel" IsVisible="False" Spacing="18">
+            <StackPanel Spacing="4">
+              <TextBlock Text="行为" FontSize="17" FontWeight="SemiBold" />
+              <TextBlock Text="调整连接关闭与工作区交互。" Classes="secondary" FontSize="11.5" />
+            </StackPanel>
+            <Border Classes="settings-section">
+              <StackPanel Margin="16" Spacing="14">
+                <CheckBox x:Name="ConfirmCloseCheck" Content="关闭已连接标签或退出应用前要求确认" />
+                <TextBlock Text="凭据仍只保留在当前进程内；设置页不会把密码或私钥口令写入磁盘。"
+                           Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+    </Grid>
+
+    <Border Grid.Row="3" Background="{DynamicResource MeowSSH.Brush.Border}" />
+    <Grid Grid.Row="4" Margin="20,0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+      <TextBlock x:Name="ValidationText" VerticalAlignment="Center"
+                 Foreground="{DynamicResource MeowSSH.Brush.Error}" />
+      <Button Grid.Column="1" Content="取消" Click="Cancel_Click" VerticalAlignment="Center" />
+      <Button Grid.Column="2" Classes="primary" Content="保存设置" Click="Save_Click"
+              VerticalAlignment="Center" />
+    </Grid>
+  </Grid>
+</Window>
